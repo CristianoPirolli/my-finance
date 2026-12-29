@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+backend/supabase/.temp/
+backend/supabase/.branches/
+backend/supabase/functions/.env
+e2e/telas/
+e2e/test-results/

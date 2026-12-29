@@ -1,0 +1,20 @@
+# Configuração do Supabase local e das funções.
+project_id = "my-finance"
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "http://localhost:5173/my-finance/"
+enable_signup = true
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+# Sem serviço de e-mail próprio, a confirmação não chega às pessoas.
+# Veja docs/infraestrutura.md antes de abrir o app para mais gente.
+enable_confirmations = false
+
+[functions.notify]
+# A função confere o login por conta própria, com @supabase/server.
+verify_jwt = false

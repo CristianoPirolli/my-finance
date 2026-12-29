@@ -1,0 +1,106 @@
+# Nossas Contas: desenho do app
+
+Data: 29/12/2026. Status: aprovado, com convites e grupos acrescentados no mesmo dia.
+
+## Para que serve
+
+Cristiano e a namorada querem ver, juntos, quanto sobra no mês depois das contas, e combinar as compras de mercado num lugar só, com aviso para o outro. Outras pessoas também poderão usar, em grupos próprios.
+
+## O que o app faz
+
+### Pessoas, grupos e convites
+
+- Cada pessoa cria a própria conta. Nada se conecta sozinho.
+- Um **grupo** liga pessoas: casal, família, república. Tem qualquer número de pessoas, e uma pessoa pode estar em vários.
+- A ligação é uma troca em duas etapas:
+  1. Quem está no grupo gera uma **chave de convite**, que vale 48 horas e só uma vez.
+  2. A outra pessoa digita a chave. O pedido aparece com o nome dela para quem está no grupo, que confirma ou recusa.
+- Sem a confirmação ninguém entra, mesmo que a chave vaze.
+- Em cada grupo, cada pessoa escolhe o que mostra dos próprios salários e gastos: **nada**, **só ver** ou **ver e editar**. Gastos divididos e a lista de compras são sempre de todos do grupo.
+- Quem sai do grupo deixa de ver e de mostrar tudo na hora.
+
+### Mês
+
+- Uma visão para cada pessoa do grupo e outra de **Juntos**. Fora de grupo, a visão "Só eu".
+- Sobra individual = salário - parte nos gastos divididos - gastos e faturas próprios. Gastos avulsos entram na conta.
+- Sobra juntos = soma das sobras individuais de quem mostra as próprias finanças. O app avisa quando falta alguém.
+- Se a pessoa também divide gastos em outro grupo, a parte dela entra numa linha só, "Outros grupos", sem detalhes.
+- Navegação entre meses.
+- Gastos do mês em ordem de vencimento, com checkbox de pago. Os vencidos e não pagos ficam destacados. Marcar como pago não muda a sobra, porque o valor já foi descontado.
+- Total por categoria no mês. As faturas aparecem numa linha própria, "Cartões", porque só o total delas é lançado.
+
+### Contas
+
+- Cadastro de salários, gastos e cartões.
+- Cada gasto tem nome, preço, vencimento, categoria e dono, e é **todo mês** (conta fixa) ou **só uma vez** (gasto avulso, como mercado no Pix). No avulso, a data já vem preenchida com o dia de hoje.
+- Categorias iniciais: Moradia, Mercado, Transporte, Saúde, Lazer e Outros. Dá para criar, renomear e apagar. Os gastos de uma categoria apagada vão para Outros, que é fixa.
+- Cada gasto ou cartão é de uma pessoa ou dividido no grupo. A divisão começa em partes iguais e pode ser mudada em cada um.
+- Salários e contas fixas se repetem todo mês. Mudar um valor vale do mês escolhido em diante, sem alterar os anteriores.
+- Na fatura do cartão, lança-se só o total de cada mês. Fatura ainda não lançada aparece como "falta lançar", para a sobra não enganar.
+
+### Compras
+
+- Parece um chat: cada mensagem mostra quem escreveu e a hora.
+- Ao enviar, escolhe-se **item** ou **recado**.
+- "Leite, café, pão" vira três itens.
+- **Cada item tem uma checkbox para marcar o que já foi pego.** Marcado, fica riscado e mostra quem pegou. Tocar de novo desfaz.
+- A marcação aparece na hora no celular dos outros, para ninguém pegar repetido.
+- O botão "Só o que falta" mostra apenas os itens não marcados.
+
+### Notificações
+
+- Os outros do grupo são avisados de item ou recado novo.
+- Itens enviados em sequência viram um aviso só.
+- Marcar ou desmarcar item não gera aviso.
+- Exige iOS 16.4 ou mais novo, app na Tela de Início e permissão em cada iPhone.
+
+## Fora da primeira versão
+
+- Lançar cada compra do cartão
+- Parcelamentos
+- Conexão com banco
+- Aviso de conta perto do vencimento
+- Limite de gasto por categoria
+- Remover outra pessoa do grupo (cada um só pode sair por conta própria)
+- Recuperar senha por e-mail, até configurar um serviço de envio
+
+## Não pode acontecer
+
+- Alguém de fora ver os dados de um grupo
+- A sobra aparecer errada sem aviso, por exemplo com fatura faltando
+- Uma compra marcada sumir ou voltar sozinha
+
+## Caminhos considerados
+
+| Caminho | A favor | Contra |
+|---|---|---|
+| **PWA + Supabase (escolhido)** | Grátis para começar, sem Mac, banco SQL bom para somar e dividir | Notificação depende do app na Tela de Início |
+| PWA + Firebase | Tempo real maduro | Somas e divisões mais trabalhosas |
+| App nativo | Melhor integração com o iPhone | US$ 99 por ano para ter notificações, e o caminho normal exige Mac |
+
+## Como será feito
+
+- Hospedagem no GitHub Pages, com repositório público. Nenhum dado das pessoas nem chave secreta vai para o repositório.
+- Supabase para login, banco, atualização em tempo real e envio das notificações.
+- Cadastro aberto, com e-mail e senha. As regras ficam no banco: cada pessoa só alcança os próprios dados e os dos grupos dela.
+- Front-end e back-end em diretórios separados, cada um dividido em módulos: contas de usuário, grupos, finanças, compras e notificações.
+- Valores guardados em centavos. Em divisão com centavo sobrando, ele fica com quem cadastrou a conta, se participar da divisão.
+- Sem internet, o app mostra os últimos dados carregados. Marcações na lista são enviadas quando a conexão volta.
+- Botão para exportar os dados como backup.
+
+## Decisões minhas, para conferir
+
+1. Cada um escolhe, por grupo, o que os outros veem dele. O casal pode deixar em "ver e editar".
+2. Divisão padrão em partes iguais.
+3. O pagamento marcado vale para a conta inteira, não para a parte de cada um.
+4. Itens pegos continuam no histórico do chat.
+5. Compra feita no cartão não deve ser lançada também como gasto avulso, porque já está na fatura. O app avisa isso na tela de cadastro.
+
+## A confirmar antes de publicar
+
+- iOS atualizado nos dois aparelhos, iPhone 12 e iPhone 15. Os dois modelos aceitam versões com notificação em PWA.
+- O plano gratuito do Supabase pausa projetos com pouco uso por 7 dias.
+
+## Fica para quem constrói
+
+Ícone, cores e detalhes visuais.
