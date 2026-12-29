@@ -1,11 +1,11 @@
 # Infraestrutura
 
-Tudo cabe nos planos gratuitos do GitHub e do Supabase.
+Tudo cabe nos planos gratuitos do GitHub, da Vercel e do Supabase.
 
 | Peça | Onde |
 |---|---|
 | Projeto no Supabase | `my-finance` (`ugamlvxgbngyrqrofbnq`), São Paulo |
-| App | `https://cristianopirolli.github.io/my-finance/` |
+| App | Vercel, que publica a pasta `frontend/` |
 | Valores públicos do app | `frontend/.env.production` |
 | Segredos | só no painel do Supabase e em Secrets do GitHub |
 
@@ -13,17 +13,23 @@ O banco e a função `notify` já foram criados em 29/12/2026. Para montar outro
 
 ## 1. Liberar o cadastro no Supabase
 
-Em **Authentication > Sign In / Providers > Email**, desligue **Confirm email**.
+Em **Authentication > Sign In / Providers > Email**, deixe **Enable Email provider** ligado e **Confirm email** desligado.
 
 > O e-mail embutido do Supabase só envia para membros da sua equipe, então com a confirmação ligada ninguém mais consegue se cadastrar. Desligada, qualquer pessoa cria conta com um e-mail que não é dela. Isso não dá acesso a grupo nenhum, mas antes de abrir o app para muita gente configure um SMTP próprio e religue.
 
-## 2. Ligar o GitHub Pages
+## 2. Criar o projeto na Vercel
 
-Em **Settings > Pages** do repositório, escolha **GitHub Actions** em Source.
+1. Em [vercel.com/new](https://vercel.com/new), importe o repositório `my-finance`.
+2. Em **Root Directory**, escolha `frontend`. É a única opção que precisa mudar.
+3. Clique em **Deploy**.
 
-## 3. Publicar o app
+Não é preciso cadastrar variáveis: elas estão em `frontend/.env.production`. O endereço final aparece no painel, em **Domains**.
 
-Em **Actions > Publicar front-end**, clique em **Run workflow**. Daí em diante, cada mudança em `frontend/` na `main` publica sozinha.
+## 3. Publicar mudanças
+
+Cada mudança na `main` publica sozinha. Outros branches ganham um endereço de teste, que usa o **mesmo banco** do app no ar.
+
+Escolha o domínio antes de instalar nos celulares. Trocar depois obriga a reinstalar o app e reativar os avisos. Os dados continuam no Supabase.
 
 ## 4. Ativar as notificações
 

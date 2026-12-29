@@ -3,8 +3,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
-// Nome do repositório, porque o GitHub Pages publica em usuario.github.io/<repo>/.
-const base = process.env.BASE_PATH ?? "/my-finance/";
+// O app fica na raiz do domínio.
+const base = "/";
 
 export default defineConfig({
   base,

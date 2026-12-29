@@ -80,7 +80,7 @@ Cristiano e a namorada querem ver, juntos, quanto sobra no mês depois das conta
 
 ## Como será feito
 
-- Hospedagem no GitHub Pages, com repositório público. Nenhum dado das pessoas nem chave secreta vai para o repositório.
+- Hospedagem na Vercel, a partir do repositório no GitHub. Nenhum dado das pessoas nem chave secreta vai para o repositório.
 - Supabase para login, banco, atualização em tempo real e envio das notificações.
 - Cadastro aberto, com e-mail e senha. As regras ficam no banco: cada pessoa só alcança os próprios dados e os dos grupos dela.
 - Front-end e back-end em diretórios separados, cada um dividido em módulos: contas de usuário, grupos, finanças, compras e notificações.

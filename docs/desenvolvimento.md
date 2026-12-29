@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Abre em `http://localhost:5173/my-finance/`. Use um projeto do Supabase separado do que está no ar.
+Abre em `http://localhost:5173/`. Use um projeto do Supabase separado do que está no ar.
 
 ## Testar
 

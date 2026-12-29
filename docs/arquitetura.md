@@ -5,7 +5,7 @@ iPhone (PWA) ──► Supabase Auth       login com e-mail e senha
              ──► Postgres, por RPC   toda leitura e escrita
              ◄── Realtime            avisa que algo mudou
              ──► função notify ──► serviço de push da Apple ──► outros aparelhos
-GitHub Pages ──► entrega os arquivos do app
+Vercel       ──► entrega os arquivos do app
 ```
 
 ## Decisões

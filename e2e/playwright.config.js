@@ -9,7 +9,7 @@ export default defineConfig({
   outputDir: "test-results",
   timeout: 90_000,
   workers: 1,
-  use: { baseURL: "http://localhost:4173/my-finance/", locale: "pt-BR", timezoneId: "America/Sao_Paulo", launchOptions },
+  use: { baseURL: "http://localhost:4173/", locale: "pt-BR", timezoneId: "America/Sao_Paulo", launchOptions },
   projects: [
     { name: "iphone-12", use: { ...devices["iPhone 12"], ...browser } },
     { name: "iphone-15", use: { ...devices["iPhone 15"], ...browser } },
