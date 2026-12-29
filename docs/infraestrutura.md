@@ -1,64 +1,61 @@
 # Infraestrutura
 
-Tudo cabe nos planos gratuitos do GitHub e do Supabase. São cerca de seis etapas, uma vez só.
+Tudo cabe nos planos gratuitos do GitHub e do Supabase.
 
-## 1. Criar o projeto no Supabase
+| Peça | Onde |
+|---|---|
+| Projeto no Supabase | `my-finance` (`ugamlvxgbngyrqrofbnq`), São Paulo |
+| App | `https://cristianopirolli.github.io/my-finance/` |
+| Valores públicos do app | `frontend/.env.production` |
+| Segredos | só no painel do Supabase e em Secrets do GitHub |
 
-1. Em [supabase.com](https://supabase.com), crie um projeto. Região: **South America (São Paulo)**. Guarde a senha do banco.
-2. Em **Authentication > Sign In / Providers > Email**, desligue **Confirm email**.
+O banco e a função `notify` já foram criados em 29/12/2026. Para montar outro ambiente do zero, crie um projeto no Supabase, troque os valores de `frontend/.env.production` e siga também a etapa 5.
+
+## 1. Liberar o cadastro no Supabase
+
+Em **Authentication > Sign In / Providers > Email**, desligue **Confirm email**.
 
 > O e-mail embutido do Supabase só envia para membros da sua equipe, então com a confirmação ligada ninguém mais consegue se cadastrar. Desligada, qualquer pessoa cria conta com um e-mail que não é dela. Isso não dá acesso a grupo nenhum, mas antes de abrir o app para muita gente configure um SMTP próprio e religue.
 
-## 2. Gerar as chaves das notificações
+## 2. Ligar o GitHub Pages
 
-```bash
-npx web-push generate-vapid-keys
-```
+Em **Settings > Pages** do repositório, escolha **GitHub Actions** em Source.
 
-Guarde as duas. Trocar depois obriga todo mundo a ativar os avisos de novo.
+## 3. Publicar o app
 
-Em **Edge Functions > Secrets**, cadastre:
+Em **Actions > Publicar front-end**, clique em **Run workflow**. Daí em diante, cada mudança em `frontend/` na `main` publica sozinha.
 
-| Nome | Valor |
-|---|---|
-| `VAPID_PUBLIC_KEY` | chave pública |
-| `VAPID_PRIVATE_KEY` | chave privada |
-| `VAPID_SUBJECT` | `mailto:` seguido do seu e-mail |
+## 4. Ativar as notificações
 
-## 3. Configurar o GitHub
+1. No seu computador, gere o par de chaves:
 
-Em **Settings > Secrets and variables > Actions**.
+   ```bash
+   npx web-push generate-vapid-keys
+   ```
 
-Aba **Secrets**, que ninguém consegue ler depois:
+2. No Supabase, em **Edge Functions > Secrets**, cadastre:
 
-| Nome | Onde pegar |
-|---|---|
-| `SUPABASE_ACCESS_TOKEN` | Supabase, em Account > Access Tokens |
-| `SUPABASE_DB_PASSWORD` | a senha do banco da etapa 1 |
+   | Nome | Valor |
+   |---|---|
+   | `VAPID_PUBLIC_KEY` | chave pública |
+   | `VAPID_PRIVATE_KEY` | chave privada, que não vai para nenhum outro lugar |
+   | `VAPID_SUBJECT` | `mailto:` seguido do seu e-mail |
 
-Aba **Variables**, que não são segredo:
+3. Coloque a chave **pública** em `VITE_VAPID_PUBLIC_KEY`, no arquivo `frontend/.env.production`, e publique.
 
-| Nome | Valor |
-|---|---|
-| `SUPABASE_PROJECT_REF` | o código do projeto, que aparece na URL do painel |
-| `SUPABASE_URL` | `https://CODIGO.supabase.co` |
-| `SUPABASE_PUBLISHABLE_KEY` | Supabase, em Settings > API Keys, começa com `sb_publishable_` |
-| `VAPID_PUBLIC_KEY` | a chave pública da etapa 2 |
+Trocar as chaves depois obriga todo mundo a ativar os avisos de novo.
 
-Nunca coloque a chave `sb_secret_`, a VAPID privada ou a senha do banco em Variables ou no código.
+## 5. Publicar o back-end sozinho (opcional)
 
-## 4. Ligar o GitHub Pages
+Sem isto, mudanças no banco e na função são aplicadas à mão. Em **Settings > Secrets and variables > Actions**, cadastre:
 
-Em **Settings > Pages**, escolha **GitHub Actions** em Source.
+| Aba | Nome | Onde pegar |
+|---|---|---|
+| Secrets | `SUPABASE_ACCESS_TOKEN` | Supabase, em Account > Access Tokens |
+| Secrets | `SUPABASE_DB_PASSWORD` | Supabase, em Database > Settings, redefinindo a senha |
+| Variables | `SUPABASE_PROJECT_REF` | `ugamlvxgbngyrqrofbnq` |
 
-## 5. Publicar
-
-Na aba **Actions**, rode nesta ordem, com **Run workflow**:
-
-1. **Publicar back-end**
-2. **Publicar front-end**
-
-O app fica em `https://cristianopirolli.github.io/my-finance/`. Daí em diante, cada envio para a `main` publica só a parte que mudou.
+Os nomes dos arquivos de migração são iguais aos registrados no banco. Não renomeie, ou eles seriam aplicados de novo.
 
 ## 6. Instalar em cada iPhone
 

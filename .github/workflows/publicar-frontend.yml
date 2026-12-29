@@ -1,6 +1,7 @@
 name: Publicar front-end
 
-# Só roda depois que SUPABASE_URL existir nas variáveis do repositório.
+# Roda sozinho a cada mudança depois que o GitHub Pages está ligado.
+# A primeira vez é manual, em Actions > Run workflow.
 on:
   push:
     branches: [main]
@@ -16,7 +17,7 @@ concurrency: { group: pages, cancel-in-progress: true }
 
 jobs:
   publicar:
-    if: ${{ vars.SUPABASE_URL != '' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.repository.has_pages }}
     runs-on: ubuntu-latest
     environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
     defaults: { run: { working-directory: frontend } }
@@ -29,9 +30,6 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
-          VITE_VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with: { path: frontend/dist }
       - id: pages
