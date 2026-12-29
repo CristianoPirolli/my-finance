@@ -86,7 +86,7 @@ Cristiano e a namorada querem ver, juntos, quanto sobra no mês depois das conta
 - Front-end e back-end em diretórios separados, cada um dividido em módulos: contas de usuário, grupos, finanças, compras e notificações.
 - Valores guardados em centavos. Em divisão com centavo sobrando, ele fica com quem cadastrou a conta, se participar da divisão.
 - Sem internet, o app mostra os últimos dados carregados. Marcações na lista são enviadas quando a conexão volta.
-- Botão para exportar os dados como backup.
+- Botão para exportar os dados como backup, sem importação na primeira versão.
 
 ## Decisões minhas, para conferir
 
