@@ -1,0 +1,45 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f2f5f3;
+  --surface: #ffffff;
+  --sunken: #e6ece8;
+  --line: #d6ded9;
+  --text: #14211c;
+  --muted: #54635c;
+  --brand: #0d5a47;
+  --on-brand: #ffffff;
+  --brand-soft: #d9ebe4;
+  --warn: #7a4d00;
+  --warn-soft: #fcefd0;
+  --danger: #b3261e;
+  --person-0: #0d5a47;
+  --person-1: #b04a1f;
+  --person-2: #4a56b5;
+  --person-3: #8a3b86;
+  --person-4: #5f6b10;
+  --radius: 16px;
+  --tap: 44px;
+  --numbers: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1513;
+    --surface: #19211e;
+    --sunken: #232d29;
+    --line: #313d38;
+    --text: #e8efec;
+    --muted: #a1b0a9;
+    --brand: #6cc7ac;
+    --on-brand: #06251c;
+    --brand-soft: #1c3a31;
+    --warn: #f3c566;
+    --warn-soft: #3a2f16;
+    --danger: #ff9b92;
+    --person-0: #6cc7ac;
+    --person-1: #f0a07c;
+    --person-2: #a5aef5;
+    --person-3: #e0a2dc;
+    --person-4: #c5d267;
+  }
+}
