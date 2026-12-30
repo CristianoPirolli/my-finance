@@ -50,6 +50,9 @@ export interface Item {
   /** Fatura da 1ª parcela. */
   first_month: string;
   bought_on: string | null;
+  /** Grupo com quem só esta compra é dividida. Vazio quando ela segue o cartão. */
+  group_id: string | null;
+  shares: Share[];
   paid: boolean;
 }
 
@@ -61,6 +64,8 @@ export interface ItemDraft {
   installments: number | null;
   bought_on: string | null;
   first_month: string | null;
+  group_id: string | null;
+  shares: { user_id: string; basis_points: number }[] | null;
 }
 
 export interface Person {

@@ -3,7 +3,7 @@ import { type Month, monthName, monthOf, today } from "@/shared/month";
 import { ConfirmButton, Field, MoneyInput, Segments, Sheet, useAction, useToast } from "@/shared/ui";
 import { saveEntry, saveItem, stopEntry } from "./api";
 import { useCategoryField } from "./CategoryField";
-import { useOwnerField } from "./OwnerField";
+import { useEntryOwner, usePurchaseOwner } from "./entryOwner";
 import { usePurchaseFields } from "./PurchaseFields";
 import type { Entry, Person } from "./types";
 
@@ -40,19 +40,20 @@ export function EntrySheet({ entry, month, groupId, people, cards, cardId, month
   const [day, setDay] = useState(entry?.due_day ?? 5);
   const [date, setDate] = useState(entry && !entry.recurring ? entry.due_date : defaultDate(month));
   const category = useCategoryField(groupId, entry?.category ?? "Outros");
-  const owner = useOwnerField({ entry, people, groupId, canShare: kind !== "income" });
+  const owner = useEntryOwner({ entry, people, groupId, canShare: kind !== "income" });
   const card = kind === "expense" && !entry ? cards.find((c) => c.id === method) : undefined;
   const purchase = usePurchaseFields(card, amount);
+  const buyer = usePurchaseOwner({ card, people, groupId });
   const toast = useToast();
 
   const recurring = repeats ?? (kind === "income" || monthlyFirst);
   const ready = name.trim() !== "" && amount > 0 && (kind === "income" || category.name !== "")
-    && (card ? purchase.ready : owner.ready && (recurring || date !== ""));
+    && (card ? purchase.ready && buyer.ready : owner.ready && (recurring || date !== ""));
 
   const save = useAction(async () => {
     if (kind === "expense") await category.commit();
     if (card) {
-      await saveItem(card.series_id, { name, category: category.name, amount_cents: amount, ...purchase.draft }, month);
+      await saveItem(card.series_id, { name, category: category.name, amount_cents: amount, ...purchase.draft, ...buyer.draft }, month);
       toast(`Compra lançada, a partir da fatura de ${monthName(purchase.first!)}.`);
       return;
     }
@@ -112,9 +113,8 @@ export function EntrySheet({ entry, month, groupId, people, cards, cardId, month
           </>
         )}
         {kind === "expense" && category.field}
-        {card
-          ? <p className="small muted">{card.group_id ? `O ${card.name} é dividido, então esta compra também é.` : `Entra nos gastos de ${people.find((p) => p.id === card.owner_id)?.name ?? "quem tem o cartão"}.`}</p>
-          : owner.field}
+        {card ? buyer.field : owner.field}
+        {card && buyer.note && <p className="small muted">{buyer.note}</p>}
 
         {entry?.recurring && <p className="small muted">A mudança vale de {monthName(month)} em diante. Os meses anteriores ficam como estão.</p>}
         <button type="submit" className="btn block" disabled={!ready || save.busy}>Salvar</button>

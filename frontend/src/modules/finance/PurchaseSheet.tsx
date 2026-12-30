@@ -3,27 +3,29 @@ import { type Month, monthName } from "@/shared/month";
 import { ConfirmButton, Field, MoneyInput, Sheet, useAction } from "@/shared/ui";
 import { deleteItem, saveItem, stopItem } from "./api";
 import { useCategoryField } from "./CategoryField";
+import { usePurchaseOwner } from "./entryOwner";
 import { usePurchaseFields } from "./PurchaseFields";
-import type { Entry, Item } from "./types";
+import type { Entry, Item, Person } from "./types";
 
-interface Props { card: Entry; item: Item; month: Month; groupId: string | null; onClose: () => void }
+interface Props { card: Entry; item: Item; month: Month; groupId: string | null; people: Person[]; onClose: () => void }
 
 /** Corrige ou apaga uma compra já lançada no cartão. */
-export function PurchaseSheet({ card, item, month, groupId, onClose }: Props) {
+export function PurchaseSheet({ card, item, month, groupId, people, onClose }: Props) {
   const [name, setName] = useState(item.name);
   const [amount, setAmount] = useState(item.total_cents);
   const category = useCategoryField(groupId, item.category);
   const purchase = usePurchaseFields(card, amount, item);
+  const buyer = usePurchaseOwner({ card, item, people, groupId });
   const subscription = item.installments === null;
 
   const save = useAction(async () => {
     await category.commit();
-    await saveItem(card.series_id, { id: item.id, name, category: category.name, amount_cents: amount, ...purchase.draft }, month);
+    await saveItem(card.series_id, { id: item.id, name, category: category.name, amount_cents: amount, ...purchase.draft, ...buyer.draft }, month);
   }, ["finance"], onClose);
   const stop = useAction(() => stopItem(item.id, month), ["finance"], onClose);
   const remove = useAction(() => deleteItem(item.id, month), ["finance"], onClose);
   const busy = save.busy || stop.busy || remove.busy;
-  const ready = name.trim() !== "" && category.name !== "" && amount > 0 && purchase.ready;
+  const ready = name.trim() !== "" && category.name !== "" && amount > 0 && purchase.ready && buyer.ready;
 
   return (
     <Sheet title={`Compra no ${card.name}`} onClose={onClose}>
@@ -32,6 +34,8 @@ export function PurchaseSheet({ card, item, month, groupId, onClose }: Props) {
         <MoneyInput label={purchase.monthly ? "Valor por mês" : "Valor total da compra"} value={amount} onChange={setAmount} />
         {purchase.fields}
         {category.field}
+        {buyer.field}
+        {buyer.note && <p className="small muted">{buyer.note}</p>}
         {item.started_before && (
           <p className="small muted">{subscription ? `A mudança vale de ${monthName(month)} em diante.` : "A mudança vale para todas as parcelas."}</p>
         )}

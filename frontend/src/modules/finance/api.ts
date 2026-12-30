@@ -30,7 +30,7 @@ export const setCardBill = (series: string, month: Month, amount: number | null)
 export const setPaid = (series: string, month: Month, paid: boolean) =>
   rpc<void>("set_paid", { p_series: series, p_month: month, p_paid: paid });
 export const saveItem = (series: string, item: ItemDraft, month: Month) =>
-  rpc<string>("save_purchase", { p_card: series, p_purchase: item, p_month: month });
+  rpc<string>("save_card_purchase", { p_card: series, p_purchase: item, p_month: month });
 export const stopItem = (id: string, month: Month) => rpc<void>("stop_purchase", { p_id: id, p_month: month });
 export const deleteItem = (id: string, month: Month) => rpc<void>("delete_purchase", { p_id: id, p_month: month });
 export const setItemPaid = (id: string, month: Month, paid: boolean) =>

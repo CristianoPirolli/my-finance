@@ -19,7 +19,7 @@ const entry = (name: string, shares: Record<string, number>, extra: Partial<Entr
 };
 const item = (extra: Partial<Item> = {}): Item => ({
   id: "i", name: "Compra", category: "Outros", cents: 100, number: 1, installments: 1, total_cents: 100,
-  remaining_cents: 100, last_month: "2027-01-01", started_before: false, first_month: "2027-01-01", bought_on: null, paid: false, ...extra,
+  remaining_cents: 100, last_month: "2027-01-01", started_before: false, first_month: "2027-01-01", bought_on: null, group_id: null, shares: [], paid: false, ...extra,
 });
 const overview = (people: Person[], entries: Entry[]): Overview => ({ month: "2027-01-01", people, entries });
 
@@ -42,13 +42,16 @@ describe("resumo do mês", () => {
       { name: "Moradia", cents: 130000 }, { name: "Outros", cents: 80000 }, { name: "Cartões", cents: 75000 },
     ]);
   });
-  it("abre a fatura pelas categorias dos itens, fechando com a parte da pessoa", () => {
-    const items = [item({ category: "Lazer", cents: 3333 }), item({ category: "Moradia", cents: 3334 })];
-    const card = entry("Visa", { cris: 5001, ana: 5000 }, { kind: "card", category: null, items });
-    const summary = summarize(overview([person("cris"), person("ana")], [card]), "cris");
-    expect(summary.cards).toBe(5001);
-    expect(summary.categories.reduce((sum, c) => sum + c.cents, 0)).toBe(5001);
-    expect(summary.categories.map((c) => c.name).sort()).toEqual(["Cartões", "Lazer", "Moradia"]);
+  it("separa as compras divididas num cartão que é de uma pessoa", () => {
+    const share = (user_id: string, cents: number, basis_points = 5000) => ({ user_id, cents, basis_points });
+    const items = [
+      item({ category: "Lazer", cents: 3000, shares: [share("cris", 3000, 10000)] }),
+      item({ category: "Mercado", cents: 2001, group_id: "casal", shares: [share("cris", 1001), share("ana", 1000)] }),
+    ];
+    const card = entry("Visa", { cris: 4001, ana: 1000 }, { kind: "card", category: null, group_id: null, items });
+    const data = overview([person("cris"), person("ana")], [card]);
+    expect(summarize(data, "cris")).toMatchObject({ cards: 4001, own: 3000, shared: 1001 });
+    expect(summarize(data, "ana")).toMatchObject({ cards: 1000, own: 0, shared: 1000, categories: [{ name: "Mercado", cents: 1000 }] });
   });
   it("deixa fora da conta quem não mostra, e avisa", () => {
     const data = overview([person("cris"), person("ana", { visible: false })], [entry("Aluguel", { cris: 500, ana: 500 })]);
@@ -87,9 +90,9 @@ describe("painel", () => {
       item({ id: "avista" }),
       item({ id: "assinatura", installments: null, number: null, remaining_cents: null, last_month: null }),
     ];
-    const card = entry("Visa", { cris: 50, ana: 50 }, { kind: "card", items });
-    const half = (e: Entry) => ({ ...e, shares: e.shares.map((s) => ({ ...s, basis_points: 5000 })) });
-    const list = runningInstallments(overview([person("cris"), person("ana")], [half(card)]), "cris");
+    const half = items.map((i) => ({ ...i, shares: ["cris", "ana"].map((user_id) => ({ user_id, cents: 0, basis_points: 5000 })) }));
+    const card = entry("Visa", { cris: 50, ana: 50 }, { kind: "card", items: half });
+    const list = runningInstallments(overview([person("cris"), person("ana")], [card]), "cris");
     expect(list.map((i) => [i.id, i.remaining])).toEqual([["fim", 50], ["tv", 40000]]);
   });
   it("conta os dias que faltam, incluindo hoje", () => {

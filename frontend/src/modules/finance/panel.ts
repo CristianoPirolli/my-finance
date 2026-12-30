@@ -26,12 +26,12 @@ export interface Running extends Item {
 export function runningInstallments(overview: Overview, view: View): Running[] {
   const ids = new Set(peopleIn(overview, view).filter((p) => p.visible).map((p) => p.id));
   return overview.entries
-    .flatMap((entry) => {
-      const points = entry.shares.reduce((sum, s) => sum + (ids.has(s.user_id) ? s.basis_points : 0), 0);
-      if (points === 0) return [];
-      return entry.items
-        .filter((item) => (item.installments ?? 1) > 1)
-        .map((item) => ({ ...item, card: entry.name, remaining: Math.round(((item.remaining_cents ?? 0) * points) / 10000) }));
-    })
+    .flatMap((entry) => entry.items
+      .filter((item) => (item.installments ?? 1) > 1)
+      .map((item) => {
+        const points = item.shares.reduce((sum, s) => sum + (ids.has(s.user_id) ? s.basis_points : 0), 0);
+        return { ...item, card: entry.name, remaining: Math.round(((item.remaining_cents ?? 0) * points) / 10000) };
+      }))
+    .filter((item) => item.remaining > 0)
     .sort((a, b) => a.last_month!.localeCompare(b.last_month!) || b.remaining - a.remaining);
 }

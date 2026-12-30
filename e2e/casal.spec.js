@@ -115,32 +115,45 @@ test("casal se conecta, divide as contas e faz a lista", async ({ browser }, inf
   await button(cris, "Salvar").click();
   await expect(cris.getByText(/Compra lançada/)).toBeVisible();
   await cris.getByRole("button", { name: /^Visa/ }).click();
-  await expect(cris.getByText(/^3 de 10, comprado/)).toBeVisible();
+  await expect(cris.getByText(/^3 de 10, 20\//)).toBeVisible();
   await button(cris, "Adicionar compra").click();
   await buy(cris, { name: "Tênis", amount: "20000", date: day20(1) });
   await button(cris, "Salvar").click();
   await expect(cris.getByRole("dialog").locator(".left strong")).toHaveText("R$ 700,00");
+  // Só esta compra é dividida, num cartão que é dele
+  await button(cris, "Adicionar compra").click();
+  await buy(cris, { name: "Mercado", amount: "10000", date: day20(1) });
+  await button(cris, "Dividido").click();
+  await button(cris, "Partes iguais").scrollIntoViewIfNeeded();
+  await screenshot(cris, info, "14-dividir-compra");
+  await button(cris, "Salvar").click();
+  await expect(cris.getByRole("dialog").locator(".left strong")).toHaveText("R$ 800,00");
+  await expect(cris.getByText(/À vista, dividida/)).toBeVisible();
   await cris.getByRole("checkbox", { name: "TV: pago" }).click();
   await expect(cris.getByRole("checkbox", { name: "TV: pago" })).toBeChecked();
   await expect(cris.getByRole("checkbox", { name: "TV: pago" })).toBeEnabled();
   await screenshot(cris, info, "11-fatura");
   await cris.getByRole("checkbox", { name: "Tênis: pago" }).click();
+  await expect(cris.getByRole("checkbox", { name: "Tênis: pago" })).toBeEnabled();
+  await cris.getByRole("checkbox", { name: "Mercado: pago" }).click();
   await expect(button(cris, "Desfazer pagamento da fatura")).toBeVisible();
   await button(cris, "Fechar").click();
   await expect(cris.getByRole("checkbox", { name: "Visa: pago" })).toBeChecked();
-  await expect(cris.locator(".left strong")).toHaveText("R$ 1.600,00");
+  await expect(cris.locator(".left strong")).toHaveText("R$ 1.550,00");
   await cris.getByRole("checkbox", { name: "Aluguel: pago" }).click();
   await expect(cris.getByText("Pago por Cris")).toBeVisible();
   await screenshot(cris, info, "04-mes");
   await cris.getByRole("button", { name: "Juntos" }).click();
-  await expect(cris.locator(".left strong")).toHaveText("R$ 3.450,00");
+  await expect(cris.locator(".left strong")).toHaveText("R$ 3.350,00");
   await fitsScreen(cris);
   await cris.emulateMedia({ colorScheme: "dark" });
   await screenshot(cris, info, "04-mes-escuro");
   await cris.emulateMedia({ colorScheme: "light" });
 
   await tab(ana, "Mês");
-  await expect(ana.locator(".left strong")).toHaveText("R$ 1.850,00");
+  await expect(ana.locator(".left strong")).toHaveText("R$ 1.800,00");
+  await expect(ana.getByRole("button", { name: /^Visa.*R\$ 50,00.*de R\$ 800,00/ })).toBeVisible();
+  await screenshot(ana, info, "15-mes-da-ana");
 
   // Mudança de valor não mexe no mês anterior
   await button(cris, "Próximo mês").click();

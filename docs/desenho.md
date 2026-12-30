@@ -42,7 +42,9 @@ Cristiano e a namorada querem ver, juntos, quanto sobra no mês depois das conta
 - Assinatura é uma compra "Todo mês", que se repete até ser encerrada.
 - A fatura é a soma das compras. Cada uma tem checkbox de pago no mês. Pagar todas paga a fatura, e pagar a fatura marca todas.
 - O app avisa quando a validade está perto ou venceu.
-- As compras seguem a divisão do cartão: todas de uma pessoa ou todas divididas. Fatura ainda não lançada aparece como "falta lançar", para a sobra não enganar.
+- Num cartão de uma pessoa só, cada compra pode ser do dono, de outra pessoa do grupo ou dividida. Sem escolha, segue o cartão. Num cartão dividido, tudo segue a divisão dele.
+- Quem não mostra as próprias finanças ao grupo mostra só as compras divididas, sem o nome do cartão nem o resto da fatura.
+- O app diz quanto cabe a cada um, mas não controla se a outra pessoa já repassou a parte dela.
 
 ### Painel
 

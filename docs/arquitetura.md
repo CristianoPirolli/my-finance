@@ -20,6 +20,10 @@ Vercel       ──► entrega os arquivos do app
 
 **`series_months.amount_cents` ficou de uma versão antiga.** Era o total da fatura digitado à mão. A tela não cria mais, mas ainda respeita e deixa trocar pela soma.
 
+**A compra pode ter divisão própria.** `card_purchases.group_id` e `card_purchase_shares` valem só para aquela compra, e só em cartão pessoal. Em `month_overview`, um lançamento é *aberto* quando a pessoa pode vê-lo inteiro. Um cartão fechado ainda aparece, apenas com as compras divididas naquele grupo.
+
+**`month_overview` roda sem JIT.** A consulta leva cerca de 10 ms, mas o Postgres superestimava o custo e gastava 3 segundos compilando.
+
 **O painel usa a mesma conta do mês.** `months_overview` chama `month_overview` para vários meses, então a previsão nunca diverge da tela Mês.
 
 **O convite tem duas etapas.** A chave tem 10 símbolos sorteados, vale 48 horas e só uma vez. O banco guarda apenas o hash. Usar a chave cria um pedido, e alguém do grupo confirma vendo o nome. Dez chaves erradas em uma hora bloqueiam novas tentativas.
@@ -36,7 +40,7 @@ Vercel       ──► entrega os arquivos do app
 |---|---|
 | Grupos | `profiles`, `groups`, `group_members`, `categories` |
 | Convites | `invites`, `invite_failures` |
-| Finanças | `entries`, `entry_shares`, `series_months`, `card_purchases`, `card_purchase_months` |
+| Finanças | `entries`, `entry_shares`, `series_months`, `card_purchases`, `card_purchase_months`, `card_purchase_shares` |
 | Compras | `shopping_messages` |
 | Notificações | `push_subscriptions` |
 

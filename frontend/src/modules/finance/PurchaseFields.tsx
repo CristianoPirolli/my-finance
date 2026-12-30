@@ -22,7 +22,7 @@ export function usePurchaseFields(card: Entry | undefined, total: number, item?:
   const monthly = times === MONTHLY;
   const count = monthly ? 1 : Number(times);
   const around = suggested ?? first;
-  const bills = around ? [...new Set([-1, 0, 1, 2].map((n) => addMonths(around, n)).concat(first ?? []))].sort() : [];
+  const bills = around ? [...new Set([-1, 0, 1, 2].map((n) => addMonths(around, n)).concat(first ?? []))].sort((a, b) => a.localeCompare(b)) : [];
 
   return {
     monthly,

@@ -40,11 +40,11 @@ export function useFinanceSheets(data: Overview | undefined, month: Month, group
   const back = () => setOpen({ sheet: "bill", id: entry.id });
   const item = open.sheet === "purchase" ? entry.items.find((i) => i.id === open.itemId) : undefined;
 
-  if (item) return { ...actions, sheets: <PurchaseSheet card={entry} item={item} month={month} groupId={groupId} onClose={back} /> };
+  if (item) return { ...actions, sheets: <PurchaseSheet card={entry} item={item} {...shared} onClose={back} /> };
   if (open.sheet === "entry") return { ...actions, sheets: <EntrySheet {...shared} entry={entry} cards={cards} onNewCard={actions.addCard} onClose={close} /> };
   if (open.sheet === "card") return { ...actions, sheets: <CardSheet {...shared} card={entry} onClose={close} /> };
   return { ...actions, sheets: (
-    <BillSheet entry={entry} month={month} onClose={close}
+    <BillSheet entry={entry} month={month} people={data.people} onClose={close}
       onAdd={() => setOpen({ sheet: "add", cardId: entry.id })}
       onPurchase={(itemId) => setOpen({ sheet: "purchase", id: entry.id, itemId })}
       onEditCard={() => setOpen({ sheet: "card", id: entry.id })} />

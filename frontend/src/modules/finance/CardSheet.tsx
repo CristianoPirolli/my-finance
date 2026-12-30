@@ -3,7 +3,7 @@ import { type Month, monthName, monthOf, today } from "@/shared/month";
 import { ConfirmButton, Field, Sheet, useAction, useToast } from "@/shared/ui";
 import { saveCard, stopEntry } from "./api";
 import { defaultClosing } from "./cards";
-import { useOwnerField } from "./OwnerField";
+import { useEntryOwner } from "./entryOwner";
 import type { Entry, Person } from "./types";
 
 interface Props { card?: Entry; month: Month; groupId: string | null; people: Person[]; onClose: () => void }
@@ -18,11 +18,11 @@ export function CardSheet({ card, month, groupId, people, onClose }: Props) {
   const [closing, setClosing] = useState<number | null>(card?.closing_day ?? null);
   const [expMonth, setExpMonth] = useState(card?.expires_on?.slice(5, 7) ?? "");
   const [expYear, setExpYear] = useState(card?.expires_on?.slice(0, 4) ?? "");
-  const owner = useOwnerField({ entry: card, people, groupId });
+  const owner = useEntryOwner({ entry: card, people, groupId });
   const toast = useToast();
 
   const thisYear = Number(today().slice(0, 4));
-  const years = [...new Set([...Array.from({ length: 16 }, (_, i) => String(thisYear + i)), ...(expYear ? [expYear] : [])])].sort();
+  const years = [...new Set([...Array.from({ length: 16 }, (_, i) => String(thisYear + i)), ...(expYear ? [expYear] : [])])].sort((a, b) => Number(a) - Number(b));
   const halfExpiry = (expMonth === "") !== (expYear === "");
   const ready = name.trim() !== "" && owner.ready && !halfExpiry;
 
