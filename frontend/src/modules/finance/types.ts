@@ -23,6 +23,39 @@ export interface Entry {
   paid_by: string | null;
   editable: boolean;
   shares: Share[];
+  /** Total da fatura digitado à mão. Sem ele, vale a soma dos itens. */
+  typed_cents: number | null;
+  /** Itens da fatura. Vazio no que não é cartão. */
+  items: Item[];
+}
+
+/** Uma compra no cartão, vista na fatura de um mês. */
+export interface Item {
+  id: string;
+  name: string;
+  category: string;
+  /** Valor nesta fatura. */
+  cents: number;
+  /** Parcela que cai neste mês. Vazio em assinatura. */
+  number: number | null;
+  /** 1 = à vista. Vazio em assinatura. */
+  installments: number | null;
+  total_cents: number;
+  /** Desta parcela até a última. */
+  remaining_cents: number | null;
+  last_month: string | null;
+  started_before: boolean;
+  paid: boolean;
+}
+
+export interface ItemDraft {
+  id?: string;
+  name: string;
+  category: string;
+  amount_cents: number;
+  amount_is: "total" | "installment";
+  installments: number | null;
+  number: number;
 }
 
 export interface Person {

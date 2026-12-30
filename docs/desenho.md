@@ -36,7 +36,17 @@ Cristiano e a namorada querem ver, juntos, quanto sobra no mês depois das conta
 - Categorias iniciais: Moradia, Mercado, Transporte, Saúde, Lazer e Outros. Dá para criar, renomear e apagar. Os gastos de uma categoria apagada vão para Outros, que é fixa.
 - Cada gasto ou cartão é de uma pessoa ou dividido no grupo. A divisão começa em partes iguais e pode ser mudada em cada um.
 - Salários e contas fixas se repetem todo mês. Mudar um valor vale do mês escolhido em diante, sem alterar os anteriores.
-- Na fatura do cartão, lança-se só o total de cada mês. Fatura ainda não lançada aparece como "falta lançar", para a sobra não enganar.
+- Na fatura do cartão, lança-se item por item: à vista, parcelado ou assinatura. As parcelas aparecem sozinhas nas próximas faturas, e uma compra pode entrar já no meio, como na 4ª de 10.
+- Cada item tem checkbox de pago no mês. Pagar todos paga a fatura, e pagar a fatura marca todos.
+- Também dá para informar só o total da fatura. Ele vale no lugar da soma, e o app mostra o que falta detalhar.
+- Os itens seguem a divisão do cartão: todos de uma pessoa ou todos divididos. Fatura ainda não lançada aparece como "falta lançar", para a sobra não enganar.
+
+### Painel
+
+- Abre no mês seguinte e mostra quanto fica livre do salário depois do que já está comprometido, em valor, porcentagem e por dia.
+- Previsão de seis meses, com contas, cartões e salário. O que fica no vermelho aparece destacado.
+- Parcelas em andamento: quanto falta de cada uma e quando acaba.
+- Conta só o que está cadastrado. A sobra ou a falta de um mês não passa para o outro.
 
 ### Compras
 
@@ -56,8 +66,6 @@ Cristiano e a namorada querem ver, juntos, quanto sobra no mês depois das conta
 
 ## Fora da primeira versão
 
-- Lançar cada compra do cartão
-- Parcelamentos
 - Conexão com banco
 - Aviso de conta perto do vencimento
 - Limite de gasto por categoria

@@ -12,11 +12,9 @@
   --warn: #7a4d00;
   --warn-soft: #fcefd0;
   --danger: #b3261e;
-  --person-0: #0d5a47;
-  --person-1: #b04a1f;
-  --person-2: #4a56b5;
-  --person-3: #8a3b86;
-  --person-4: #5f6b10;
+  /* Par conferido para daltonismo e contraste, nos dois modos. */
+  --chart-bills: #0f805c;
+  --chart-cards: #c98500;
   --radius: 16px;
   --tap: 44px;
   --numbers: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
@@ -36,10 +34,7 @@
     --warn: #f3c566;
     --warn-soft: #3a2f16;
     --danger: #ff9b92;
-    --person-0: #6cc7ac;
-    --person-1: #f0a07c;
-    --person-2: #a5aef5;
-    --person-3: #e0a2dc;
-    --person-4: #c5d267;
+    --chart-bills: #199e70;
+    --chart-cards: #c98500;
   }
 }

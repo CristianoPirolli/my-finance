@@ -8,6 +8,8 @@ export interface Summary {
   income: number;
   shared: number;
   own: number;
+  /** Parte de shared e own que está em faturas de cartão. */
+  cards: number;
   otherGroups: number;
   left: number;
   /** Faturas que faltam: a sobra real é menor do que a mostrada. */
@@ -30,13 +32,39 @@ export function shareOf(entry: Entry, ids: Set<string>): number {
 
 export const concerns = (entry: Entry, ids: Set<string>) => entry.shares.some((s) => ids.has(s.user_id));
 
+/** Distribui a parte da pessoa pelas categorias dos itens. A soma fecha com a parte. */
+function splitCard(entry: Entry, share: number): { name: string; cents: number }[] {
+  const listed = entry.items.reduce((sum, item) => sum + item.cents, 0);
+  const total = Math.max(listed, entry.amount_cents ?? 0);
+  if (total === 0) return [];
+  const parts = [
+    ...entry.items.map((item) => ({ name: item.category, cents: item.cents })),
+    // O que o total informado tem além dos itens.
+    { name: CARDS, cents: total - listed },
+  ];
+  let before = 0;
+  return parts.map(({ name, cents }) => {
+    const from = Math.round((before * share) / total);
+    before += cents;
+    return { name, cents: Math.round((before * share) / total) - from };
+  });
+}
+
+/** Confere se a visão escolhida ainda existe. Sem escolha, mostra a própria pessoa. */
+export function resolveView(overview: Overview, selected: View | null): View {
+  const active = overview.people.filter((p) => p.active);
+  const valid = selected === TOGETHER ? active.length > 1 : active.some((p) => p.id === selected);
+  return selected && valid ? selected : active.find((p) => p.me)!.id;
+}
+
 export function summarize(overview: Overview, view: View): Summary {
   const people = peopleIn(overview, view);
   const counted = people.filter((p) => p.visible);
   const ids = new Set(counted.map((p) => p.id));
-  const totals = { income: 0, shared: 0, own: 0 };
+  const totals = { income: 0, shared: 0, own: 0, cards: 0 };
   const missing: string[] = [];
   const categories = new Map<string, number>();
+  const addTo = (name: string, cents: number) => categories.set(name, (categories.get(name) ?? 0) + cents);
 
   for (const entry of overview.entries) {
     if (!concerns(entry, ids)) continue;
@@ -51,8 +79,10 @@ export function summarize(overview: Overview, view: View): Summary {
     }
     if (entry.group_id) totals.shared += cents;
     else totals.own += cents;
-    const name = entry.kind === "card" ? CARDS : entry.category ?? "Outros";
-    categories.set(name, (categories.get(name) ?? 0) + cents);
+    if (entry.kind === "card") {
+      totals.cards += cents;
+      for (const part of splitCard(entry, cents)) addTo(part.name, part.cents);
+    } else addTo(entry.category ?? "Outros", cents);
   }
 
   const otherGroups = counted.reduce((sum, p) => sum + p.other_groups_cents, 0);

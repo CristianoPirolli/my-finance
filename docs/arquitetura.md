@@ -16,6 +16,10 @@ Vercel       ──► entrega os arquivos do app
 
 **Mudar uma conta não muda o passado.** Editar uma conta mensal em março encerra a versão antiga em fevereiro e cria outra na mesma série (`series_id`). Fatura e pagamento são guardados por série e mês, em `series_months`.
 
+**A parcela é calculada, não copiada.** `card_purchases` guarda a compra uma vez, com o total e o mês em que começa. `app.card_items` devolve a parcela de cada mês. Só o pagamento é gravado por mês, em `card_purchase_months`. O valor da fatura é o total informado ou, sem ele, a soma dos itens.
+
+**O painel usa a mesma conta do mês.** `months_overview` chama `month_overview` para vários meses, então a previsão nunca diverge da tela Mês.
+
 **O convite tem duas etapas.** A chave tem 10 símbolos sorteados, vale 48 horas e só uma vez. O banco guarda apenas o hash. Usar a chave cria um pedido, e alguém do grupo confirma vendo o nome. Dez chaves erradas em uma hora bloqueiam novas tentativas.
 
 **A privacidade é por grupo.** `group_members.sharing` vale `none`, `view` ou `edit` e controla o que o grupo vê dos salários e gastos próprios. Quem mostra as finanças e divide gastos em outro grupo expõe só o total desse outro grupo.
@@ -30,7 +34,7 @@ Vercel       ──► entrega os arquivos do app
 |---|---|
 | Grupos | `profiles`, `groups`, `group_members`, `categories` |
 | Convites | `invites`, `invite_failures` |
-| Finanças | `entries`, `entry_shares`, `series_months` |
+| Finanças | `entries`, `entry_shares`, `series_months`, `card_purchases`, `card_purchase_months` |
 | Compras | `shopping_messages` |
 | Notificações | `push_subscriptions` |
 

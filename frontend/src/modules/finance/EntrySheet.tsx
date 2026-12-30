@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { type Month, monthName, monthOf, today } from "@/shared/month";
 import { ConfirmButton, Field, MoneyInput, Segments, Sheet, useAction } from "@/shared/ui";
-import { addCategory, saveEntry, stopEntry, useCategories } from "./api";
+import { saveEntry, stopEntry } from "./api";
+import { useCategoryField } from "./CategoryField";
 import { evenSplit, formatPercent, parsePercent } from "./summary";
 import type { Entry, Kind, Person } from "./types";
 
 const SHARED = "shared";
-const NEW_CATEGORY = "\u0000nova";
 const KIND_LABEL: Record<Kind, string> = { expense: "Gasto", card: "Cartão", income: "Salário" };
 
 interface Props {
@@ -31,8 +31,7 @@ export function EntrySheet({ entry, month, groupId, people, onClose }: Props) {
   const [kind, setKind] = useState<Kind>(entry?.kind ?? "expense");
   const [name, setName] = useState(entry?.name ?? "");
   const [amount, setAmount] = useState(entry?.amount_cents ?? 0);
-  const [category, setCategory] = useState(entry?.category ?? "Outros");
-  const [newCategory, setNewCategory] = useState("");
+  const category = useCategoryField(groupId, entry?.category ?? "Outros");
   const [recurring, setRecurring] = useState(entry?.recurring ?? true);
   const [day, setDay] = useState(entry?.due_day ?? 5);
   const [date, setDate] = useState(entry && !entry.recurring ? entry.due_date : defaultDate(month));
@@ -41,19 +40,16 @@ export function EntrySheet({ entry, month, groupId, people, onClose }: Props) {
     const parts = entry?.group_id ? entry.shares : evenSplit(members.map((m) => m.id));
     return Object.fromEntries(parts.map((p) => [p.user_id, formatPercent(p.basis_points)]));
   });
-  const categories = useCategories(groupId);
 
   const monthly = kind === "card" || recurring;
   const shared = kind !== "income" && owner === SHARED;
   const parts = members.map((m) => ({ user_id: m.id, basis_points: parsePercent(percents[m.id] ?? "") }));
   const total = parts.reduce((sum, p) => sum + (p.basis_points ?? NaN), 0);
-  const typedCategory = category === NEW_CATEGORY ? newCategory.trim() : category;
   const ready = name.trim() !== "" && (kind === "card" || amount > 0) && (!shared || total === 10000)
-    && (kind !== "expense" || typedCategory !== "") && (monthly || date !== "");
+    && (kind !== "expense" || category.name !== "") && (monthly || date !== "");
 
   const save = useAction(async () => {
-    const known = categories.data?.some((c) => c.name.toLowerCase() === typedCategory.toLowerCase());
-    if (kind === "expense" && category === NEW_CATEGORY && !known) await addCategory(groupId, typedCategory);
+    if (kind === "expense") await category.commit();
     await saveEntry({
       id: entry?.id,
       kind,
@@ -61,7 +57,7 @@ export function EntrySheet({ entry, month, groupId, people, onClose }: Props) {
       owner_id: shared || owner === SHARED ? entry?.owner_id ?? me.id : owner,
       group_id: shared ? sharedGroup : null,
       amount_cents: kind === "card" ? null : amount,
-      category: kind === "expense" ? typedCategory : null,
+      category: kind === "expense" ? category.name : null,
       due_day: monthly ? day : Number(date.slice(8, 10)),
       recurring: monthly,
       shares: shared ? parts.map((p) => ({ user_id: p.user_id, basis_points: p.basis_points! })) : null,
@@ -77,8 +73,6 @@ export function EntrySheet({ entry, month, groupId, people, onClose }: Props) {
     );
   }
 
-  const names = new Set((categories.data ?? []).map((c) => c.name));
-  if (category !== NEW_CATEGORY) names.add(category);
   const owners = [
     ...members.filter((p) => p.editable).map((p) => ({ value: p.id, label: p.me ? "Só meu" : `Só de ${p.name}` })),
     ...(canShare && kind !== "income" ? [{ value: SHARED, label: "Dividido" }] : []),
@@ -96,7 +90,7 @@ export function EntrySheet({ entry, month, groupId, people, onClose }: Props) {
             placeholder={{ expense: "Internet", card: "Cartão do banco", income: "Salário" }[kind]} />
         </Field>
         {kind === "card"
-          ? <p className="small muted">Você lança o total da fatura a cada mês. Não cadastre como gasto o que passou no cartão, para não descontar duas vezes.</p>
+          ? <p className="small muted">Depois de salvar, toque no cartão em Mês para lançar as compras e parcelas. Não cadastre a mesma compra como gasto, para não descontar duas vezes.</p>
           : <MoneyInput label={kind === "income" ? "Valor" : "Preço"} value={amount} onChange={setAmount} />}
 
         {kind !== "card" && (
@@ -115,17 +109,7 @@ export function EntrySheet({ entry, month, groupId, people, onClose }: Props) {
           </Field>
         )}
 
-        {kind === "expense" && (
-          <Field label="Categoria">
-            <select value={category} onChange={(e) => setCategory(e.target.value)}>
-              {[...names].map((n) => <option key={n} value={n}>{n}</option>)}
-              <option value={NEW_CATEGORY}>Nova categoria…</option>
-            </select>
-          </Field>
-        )}
-        {kind === "expense" && category === NEW_CATEGORY && (
-          <Field label="Nome da categoria"><input value={newCategory} maxLength={30} onChange={(e) => setNewCategory(e.target.value)} required /></Field>
-        )}
+        {kind === "expense" && category.field}
 
         {owners.length > 1 && (
           <div className="field">

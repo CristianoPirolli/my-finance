@@ -61,6 +61,8 @@ Sem isto, mudanças no banco e na função são aplicadas à mão. Em **Settings
 | Secrets | `SUPABASE_DB_PASSWORD` | Supabase, em Database > Settings, redefinindo a senha |
 | Variables | `SUPABASE_PROJECT_REF` | `ugamlvxgbngyrqrofbnq` |
 
+> **O banco é compartilhado com o app do carro.** As tabelas e funções `car_*` têm migrações em outro repositório, e `db push` recusa quando o banco tem migrações que não estão aqui. Enquanto for assim, aplique as mudanças à mão. O app do carro chama `save_entry`, `stop_entry` e `set_paid`: não mude os parâmetros delas sem ajustar os dois.
+
 Os nomes dos arquivos de migração são iguais aos registrados no banco. Não renomeie, ou eles seriam aplicados de novo.
 
 ## 6. Instalar em cada iPhone

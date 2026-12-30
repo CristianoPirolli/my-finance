@@ -3,8 +3,9 @@
 App para o iPhone que mostra quanto sobra no mês e divide a lista de compras com quem mora ou planeja junto. É um PWA: abre no Safari, vai para a Tela de Início e funciona sem App Store.
 
 - **Mês:** sobra de cada pessoa e do grupo, vencimentos e total por categoria.
+- **Painel:** quanto do próximo salário já está comprometido, previsão de seis meses e parcelas em andamento.
 - **Compras:** conversa em que cada item tem uma checkbox. Funciona com sinal ruim.
-- **Contas:** salários, gastos, cartões e divisão em qualquer proporção.
+- **Contas:** salários, gastos, cartões com itens e parcelas, e divisão em qualquer proporção.
 - **Grupos:** quantos quiser, ligados por chave de convite com confirmação.
 
 ## Organização

@@ -1,22 +1,24 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { BillsScreen } from "@/modules/finance/BillsScreen";
+import { PanelScreen } from "@/modules/finance/PanelScreen";
 import { MonthScreen } from "@/modules/finance/MonthScreen";
 import { useHome } from "@/modules/groups/api";
 import { refreshPush } from "@/modules/notifications/push";
 import { sendCheck, useShopping } from "@/modules/shopping/api";
 import { flushChecks } from "@/modules/shopping/queue";
 import { ShoppingScreen } from "@/modules/shopping/ShoppingScreen";
-import { monthOf, today } from "@/shared/month";
+import { addMonths, monthOf, today } from "@/shared/month";
 import { readLocal, writeLocal } from "@/shared/storage";
 import { LoadState } from "@/shared/ui";
-import { BillsIcon, CartIcon, MonthIcon, PeopleIcon } from "@/shared/ui/icons";
+import { BillsIcon, CartIcon, MonthIcon, PanelIcon, PeopleIcon } from "@/shared/ui/icons";
 import { SettingsScreen } from "./SettingsScreen";
 import { useRealtime } from "./useRealtime";
 
-type Tab = "month" | "shopping" | "bills" | "settings";
+type Tab = "month" | "panel" | "shopping" | "bills" | "settings";
 const TABS = [
   { id: "month", label: "Mês", Icon: MonthIcon },
+  { id: "panel", label: "Painel", Icon: PanelIcon },
   { id: "shopping", label: "Compras", Icon: CartIcon },
   { id: "bills", label: "Contas", Icon: BillsIcon },
   { id: "settings", label: "Grupos", Icon: PeopleIcon },
@@ -37,6 +39,8 @@ export function Main({ userId }: { userId: string }) {
   const [linked] = useState(groupFromLink);
   const [tab, setTab] = useState<Tab>(linked ? "shopping" : "month");
   const [month, setMonth] = useState(() => monthOf(today()));
+  // O painel abre no mês seguinte: é o que o próximo salário vai pagar.
+  const [panelMonth, setPanelMonth] = useState(() => addMonths(monthOf(today()), 1));
   const [chosen, setChosen] = useState<string | null>(() => linked ?? readLocal<string | null>("contexto", null));
 
   const groups = home.data?.groups ?? [];
@@ -89,6 +93,7 @@ export function Main({ userId }: { userId: string }) {
       ) : (
         <main className="screen" key={`${tab}-${groupId}`}>
           {tab === "month" && <MonthScreen groupId={groupId} month={month} onMonth={setMonth} />}
+          {tab === "panel" && <PanelScreen groupId={groupId} month={panelMonth} onMonth={setPanelMonth} />}
           {tab === "bills" && <BillsScreen groupId={groupId} month={month} onMonth={setMonth} />}
           {tab === "settings" && <SettingsScreen home={home.data} onGroupCreated={choose} />}
           {tab === "shopping" && (

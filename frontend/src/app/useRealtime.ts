@@ -7,6 +7,8 @@ const TABLES: Record<string, string[]> = {
   shopping_messages: ["shopping"],
   entries: ["finance"],
   series_months: ["finance"],
+  card_purchases: ["finance"],
+  card_purchase_months: ["finance"],
   group_members: ["home", "finance"],
   invites: ["home"],
 };

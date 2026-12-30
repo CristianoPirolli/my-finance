@@ -6,11 +6,12 @@ import { setPaid, useOverview } from "./api";
 import { BillSheet } from "./BillSheet";
 import { EntrySheet } from "./EntrySheet";
 import { MonthNav } from "./MonthNav";
-import { concerns, peopleIn, shareOf, summarize, TOGETHER } from "./summary";
+import { ItemSheet } from "./ItemSheet";
+import { concerns, peopleIn, resolveView, shareOf, summarize, TOGETHER } from "./summary";
 import type { Entry } from "./types";
 
 interface Props { groupId: string | null; month: Month; onMonth: (month: Month) => void }
-type Open = { kind: "new" } | { kind: "edit" | "bill"; entry: Entry } | null;
+type Open = { kind: "new" } | { kind: "edit" | "bill"; id: string } | { kind: "item"; id: string; itemId?: string } | null;
 
 export function MonthScreen({ groupId, month, onMonth }: Props) {
   const query = useOverview(groupId, month);
@@ -22,12 +23,14 @@ export function MonthScreen({ groupId, month, onMonth }: Props) {
   if (!data) return <div className="page"><MonthNav month={month} onChange={onMonth} /><LoadState error={query.error} retry={query.refetch} /></div>;
 
   const active = data.people.filter((p) => p.active);
-  const view = selected && (selected === TOGETHER ? active.length > 1 : active.some((p) => p.id === selected)) ? selected : active.find((p) => p.me)!.id;
+  const view = resolveView(data, selected);
   const summary = summarize(data, view);
   const viewed = peopleIn(data, view);
   const hiddenView = view !== TOGETHER && !viewed[0]!.visible;
   const ids = new Set(viewed.map((p) => p.id));
   const bills = data.entries.filter((e) => e.kind !== "income" && concerns(e, ids));
+  // Sempre a versão atual: a fatura muda enquanto a folha está aberta.
+  const entry = open && "id" in open ? data.entries.find((e) => e.id === open.id) : undefined;
   const biggest = summary.categories[0]?.cents ?? 1;
 
   return (
@@ -69,7 +72,7 @@ export function MonthScreen({ groupId, month, onMonth }: Props) {
             <ul className="bills">
               {bills.map((entry) => <BillRow key={entry.id} entry={entry} cents={shareOf(entry, ids)} busy={pay.busy}
                 saving={pay.pending?.[0].id === entry.id ? pay.pending[1] : null}
-                onPaid={(paid) => pay.run(entry, paid)} onOpen={() => setOpen({ kind: entry.kind === "card" ? "bill" : "edit", entry })} />)}
+                onPaid={(paid) => pay.run(entry, paid)} onOpen={() => setOpen({ kind: entry.kind === "card" ? "bill" : "edit", id: entry.id })} />)}
             </ul>
           </section>
         )}
@@ -89,8 +92,16 @@ export function MonthScreen({ groupId, month, onMonth }: Props) {
       <button type="button" className="btn fab" onClick={() => setOpen({ kind: "new" })}>Adicionar</button>
 
       {open?.kind === "new" && <EntrySheet month={month} groupId={groupId} people={data.people} onClose={() => setOpen(null)} />}
-      {open?.kind === "edit" && <EntrySheet entry={open.entry} month={month} groupId={groupId} people={data.people} onClose={() => setOpen(null)} />}
-      {open?.kind === "bill" && <BillSheet entry={open.entry} month={month} onClose={() => setOpen(null)} onEditCard={() => setOpen({ kind: "edit", entry: open.entry })} />}
+      {open?.kind === "edit" && entry && <EntrySheet entry={entry} month={month} groupId={groupId} people={data.people} onClose={() => setOpen(null)} />}
+      {open?.kind === "bill" && entry && (
+        <BillSheet entry={entry} month={month} onClose={() => setOpen(null)}
+          onItem={(itemId) => setOpen({ kind: "item", id: entry.id, itemId })}
+          onEditCard={() => setOpen({ kind: "edit", id: entry.id })} />
+      )}
+      {open?.kind === "item" && entry && (
+        <ItemSheet card={entry} item={entry.items.find((i) => i.id === open.itemId)} month={month} groupId={groupId}
+          onClose={() => setOpen({ kind: "bill", id: entry.id })} />
+      )}
     </>
   );
 }
@@ -104,12 +115,13 @@ function BillRow({ entry, cents, busy, saving, onPaid, onOpen }: {
   return (
     <li>
       <Checkbox label={`${entry.name}: pago`} checked={paid} disabled={busy || !entry.editable} onChange={onPaid} />
-      <button type="button" className={`bill${paid ? " paid" : ""}`} disabled={!entry.editable} style={{ opacity: 1 }} onClick={onOpen}>
+      <button type="button" className={`bill${paid ? " paid" : ""}`} disabled={!entry.editable && entry.kind !== "card"} style={{ opacity: 1 }} onClick={onOpen}>
         <span>
           <span className="cut" style={{ display: "block" }}>{entry.name}</span>
           <span className="small muted">
             {paid ? (entry.paid_by ? `Pago por ${entry.paid_by}` : "Pago") : <span className={late ? "late" : undefined}>{late ? "Venceu" : "Vence"} {shortDate(entry.due_date)}</span>}
             {entry.group_id && ", dividido"}
+            {entry.items.length > 0 && `, ${entry.items.length} ${entry.items.length === 1 ? "item" : "itens"}`}
           </span>
         </span>
         {entry.amount_cents === null

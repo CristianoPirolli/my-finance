@@ -22,6 +22,7 @@ const client = new QueryClient({
     },
   },
 });
+// Mude o buster quando o formato dos dados mudar: descarta o que ficou guardado no aparelho.
 // Guarda os últimos dados vistos para o app abrir sem internet.
 const persister = createSyncStoragePersister({ storage: window.localStorage, key: STORE });
 
@@ -59,7 +60,7 @@ export function App() {
     return <main className="auth"><div><h1>Falta configurar</h1><p>Defina VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY. O passo a passo está em docs/infraestrutura.md.</p></div></main>;
   }
   return (
-    <PersistQueryClientProvider client={client} persistOptions={{ persister, maxAge: WEEK, buster: "1" }}>
+    <PersistQueryClientProvider client={client} persistOptions={{ persister, maxAge: WEEK, buster: "2" }}>
       <ToastProvider><Gate /><UpdateNotice /></ToastProvider>
     </PersistQueryClientProvider>
   );
