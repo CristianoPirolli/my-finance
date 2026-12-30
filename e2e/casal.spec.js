@@ -155,6 +155,24 @@ test("casal se conecta, divide as contas e faz a lista", async ({ browser }, inf
   await expect(ana.getByRole("button", { name: /^Visa.*R\$ 50,00.*de R\$ 800,00/ })).toBeVisible();
   await screenshot(ana, info, "15-mes-da-ana");
 
+  // Acerto: metade do aluguel (650) e do mercado no cartão dele (50)
+  await expect(cris.getByRole("button", { name: /^Ana te deve.*R\$ 700,00/ })).toBeVisible();
+  await ana.getByRole("button", { name: /^Você deve a Cris.*R\$ 700,00/ }).click();
+  await screenshot(ana, info, "16-acerto");
+  // Quem marcou não foi quem pagou: com a Ana no aluguel, o Cris é que deve
+  await ana.getByLabel("Quem pagou Aluguel").selectOption({ label: "você" });
+  await expect(ana.getByRole("dialog").locator(".left strong")).toHaveText("R$ 600,00");
+  await expect(ana.getByRole("dialog").locator(".left span")).toHaveText("Cris te deve");
+  await fitsScreen(ana);
+  await button(ana, "Já recebi").click();
+  await expect(ana.getByText("Cris pagou em")).toBeVisible();
+  await expect(ana.getByRole("dialog").locator(".left span")).toHaveText("Tudo certo com Cris");
+  await screenshot(ana, info, "17-acertado");
+  await button(ana, "Fechar").click();
+  await expect(ana.locator(".left strong")).toHaveText("R$ 1.800,00");
+  await ana.locator("#acerto").scrollIntoViewIfNeeded();
+  await screenshot(ana, info, "18-mes-acertado");
+
   // Mudança de valor não mexe no mês anterior
   await button(cris, "Próximo mês").click();
   await cris.getByRole("button", { name: /^Aluguel/ }).click();

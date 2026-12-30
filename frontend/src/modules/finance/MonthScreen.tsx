@@ -4,6 +4,7 @@ import { type Month, shortDate, today } from "@/shared/month";
 import { Checkbox, LoadState, Segments, useAction } from "@/shared/ui";
 import { setPaid, useOverview } from "./api";
 import { MonthNav } from "./MonthNav";
+import { SettlementCard } from "./Settlement";
 import { concerns, peopleIn, resolveView, shareOf, summarize, TOGETHER } from "./summary";
 import type { Entry } from "./types";
 import { useFinanceSheets } from "./useFinanceSheets";
@@ -53,6 +54,10 @@ export function MonthScreen({ groupId, month, onMonth }: Props) {
             </div>
             {summary.hidden.length > 0 && <p className="notice">Sem os dados de {summary.hidden.join(", ")}, que não mostra as finanças neste grupo.</p>}
           </section>
+        )}
+
+        {groupId && active.length > 1 && (view === TOGETHER || viewed[0]!.me) && (
+          <SettlementCard groupId={groupId} month={month} people={data.people} />
         )}
 
         {bills.length === 0 ? (

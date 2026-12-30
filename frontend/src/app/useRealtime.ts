@@ -9,6 +9,7 @@ const TABLES: Record<string, string[]> = {
   series_months: ["finance"],
   card_purchases: ["finance"],
   card_purchase_months: ["finance"],
+  settlements: ["finance"],
   group_members: ["home", "finance"],
   invites: ["home"],
 };

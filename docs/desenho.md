@@ -44,7 +44,15 @@ Cristiano e a namorada querem ver, juntos, quanto sobra no mês depois das conta
 - O app avisa quando a validade está perto ou venceu.
 - Num cartão de uma pessoa só, cada compra pode ser do dono, de outra pessoa do grupo ou dividida. Sem escolha, segue o cartão. Num cartão dividido, tudo segue a divisão dele.
 - Quem não mostra as próprias finanças ao grupo mostra só as compras divididas, sem o nome do cartão nem o resto da fatura.
-- O app diz quanto cabe a cada um, mas não controla se a outra pessoa já repassou a parte dela.
+
+### Acerto do mês
+
+- Mostra, na tela Mês, quanto cada pessoa do grupo me deve ou quanto eu devo a ela, com a conta aberta linha a linha. Ninguém vê acertos entre outras duas pessoas.
+- Compra dividida num cartão pessoal conta desde que cai na fatura, porque quem paga é o dono do cartão.
+- Conta do grupo conta depois de marcada como paga. Vale para quem marcou, e dá para corrigir quem pagou.
+- "Já paguei" ou "Já recebi" registra o acerto para os dois, e dá para desfazer. Se uma conta mudar depois, aparece só a diferença.
+- Cada mês tem o próprio acerto. O que ficou aberto num mês não passa para o outro.
+- O app só registra. O dinheiro é enviado por fora, no Pix ou como preferirem.
 
 ### Painel
 

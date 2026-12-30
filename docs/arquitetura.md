@@ -22,6 +22,8 @@ Vercel       ──► entrega os arquivos do app
 
 **A compra pode ter divisão própria.** `card_purchases.group_id` e `card_purchase_shares` valem só para aquela compra, e só em cartão pessoal. Em `month_overview`, um lançamento é *aberto* quando a pessoa pode vê-lo inteiro. Um cartão fechado ainda aparece, apenas com as compras divididas naquele grupo.
 
+**A dívida é calculada, o pagamento é gravado.** `app.shared_costs` lista o que é dividido no mês, com quem adiantou o dinheiro. `settlements` guarda só os acertos feitos. `settle_up` recebe o saldo que estava na tela e recusa se ele mudou, então dois toques ou dois celulares não registram o mesmo acerto duas vezes.
+
 **`month_overview` roda sem JIT.** A consulta leva cerca de 10 ms, mas o Postgres superestimava o custo e gastava 3 segundos compilando.
 
 **O painel usa a mesma conta do mês.** `months_overview` chama `month_overview` para vários meses, então a previsão nunca diverge da tela Mês.
@@ -40,7 +42,7 @@ Vercel       ──► entrega os arquivos do app
 |---|---|
 | Grupos | `profiles`, `groups`, `group_members`, `categories` |
 | Convites | `invites`, `invite_failures` |
-| Finanças | `entries`, `entry_shares`, `series_months`, `card_purchases`, `card_purchase_months`, `card_purchase_shares` |
+| Finanças | `entries`, `entry_shares`, `series_months`, `card_purchases`, `card_purchase_months`, `card_purchase_shares`, `settlements` |
 | Compras | `shopping_messages` |
 | Notificações | `push_subscriptions` |
 

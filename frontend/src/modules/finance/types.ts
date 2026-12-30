@@ -115,3 +115,31 @@ export interface CardDraft {
   closing_day: number;
   expires_on: string | null;
 }
+
+/** Uma conta dividida entre mim e outra pessoa. */
+export interface Debt {
+  id: string;
+  series_id: string;
+  name: string;
+  payer: string;
+  /** Compra em cartão pessoal: quem paga é sempre o dono. */
+  fixed: boolean;
+  total_cents: number;
+  /** Positivo: a pessoa me deve. */
+  cents: number;
+}
+
+export interface Settlement {
+  id: string;
+  name: string;
+  /** Já com os acertos feitos. Positivo: a pessoa me deve. */
+  balance_cents: number;
+  lines: Debt[];
+  payments: { id: string; mine: boolean; amount_cents: number; created_at: string }[];
+}
+
+export interface MonthSettlement {
+  people: Settlement[];
+  /** Contas do grupo que ninguém marcou como pagas. */
+  waiting: string[];
+}

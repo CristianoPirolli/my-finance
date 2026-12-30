@@ -101,6 +101,8 @@ dialog.sheet::backdrop { background: rgb(0 0 0 / .45); }
 .bills li + li { border-top: 1px solid var(--line); }
 .bill { flex: 1; min-width: 0; min-height: 56px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; text-align: left; }
 .bill.paid { color: var(--muted); }
+.payer { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+.payer select { width: auto; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--brand); font: inherit; font-size: 16px; font-weight: 600; }
 .late { color: var(--danger); font-weight: 600; }
 
 /* Painel */

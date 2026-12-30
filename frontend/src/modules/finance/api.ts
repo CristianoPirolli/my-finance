@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Month } from "@/shared/month";
 import { rpc } from "@/shared/supabase";
-import type { CardDraft, Category, EntryDraft, ItemDraft, Overview } from "./types";
+import type { CardDraft, Category, EntryDraft, ItemDraft, MonthSettlement, Overview } from "./types";
 
 export const useOverview = (groupId: string | null, month: Month) =>
   useQuery({
@@ -40,3 +40,15 @@ export const addCategory = (groupId: string | null, name: string) =>
 /** Nome vazio apaga a categoria. */
 export const changeCategory = (id: string, name: string | null) =>
   rpc<void>("change_category", { p_id: id, p_name: name });
+
+export const useSettlement = (groupId: string, month: Month) =>
+  useQuery({
+    queryKey: ["finance", "settlement", groupId, month],
+    queryFn: () => rpc<MonthSettlement>("month_settlement", { p_group: groupId, p_month: month }),
+  });
+/** balance é o saldo que está na tela. Se ele mudou, o banco recusa. */
+export const settleUp = (groupId: string, month: Month, person: string, balance: number) =>
+  rpc<void>("settle_up", { p_group: groupId, p_month: month, p_person: person, p_balance: balance });
+export const undoSettlement = (id: string) => rpc<void>("undo_settlement", { p_id: id });
+export const setPayer = (series: string, month: Month, from: string, to: string) =>
+  rpc<void>("set_payer", { p_series: series, p_month: month, p_from: from, p_to: to });
