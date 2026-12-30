@@ -1,67 +1,67 @@
 import { useState } from "react";
 import { type Month, monthName, monthOf, today } from "@/shared/month";
-import { ConfirmButton, Field, MoneyInput, Segments, Sheet, useAction } from "@/shared/ui";
-import { saveEntry, stopEntry } from "./api";
+import { ConfirmButton, Field, MoneyInput, Segments, Sheet, useAction, useToast } from "@/shared/ui";
+import { saveEntry, saveItem, stopEntry } from "./api";
 import { useCategoryField } from "./CategoryField";
-import { evenSplit, formatPercent, parsePercent } from "./summary";
-import type { Entry, Kind, Person } from "./types";
+import { useOwnerField } from "./OwnerField";
+import { usePurchaseFields } from "./PurchaseFields";
+import type { Entry, Person } from "./types";
 
-const SHARED = "shared";
-const KIND_LABEL: Record<Kind, string> = { expense: "Gasto", card: "Cartão", income: "Salário" };
+const CASH = "cash";
+const LABEL = { expense: "Gasto", income: "Salário" };
 
 interface Props {
   entry?: Entry;
   month: Month;
   groupId: string | null;
   people: Person[];
+  /** Cartões em que dá para lançar uma compra nova. */
+  cards: Entry[];
+  /** Cartão já escolhido, quando a pessoa vem da fatura. */
+  cardId?: string;
+  /** Repetição sugerida: contas se repetem, gastos do dia a dia não. */
+  monthlyFirst?: boolean;
+  onNewCard: () => void;
   onClose: () => void;
 }
 
 /** Dia sugerido: hoje no mês atual, dia 1 nos outros. */
 const defaultDate = (month: Month) => (monthOf(today()) === month ? today() : month);
 
-export function EntrySheet({ entry, month, groupId, people, onClose }: Props) {
+/** Lança ou edita um gasto ou salário. Gasto no cartão vira compra na fatura. */
+export function EntrySheet({ entry, month, groupId, people, cards, cardId, monthlyFirst = false, onNewCard, onClose }: Props) {
   // Um gasto dividido só muda de divisão dentro do próprio grupo.
-  const sharedGroup = entry?.group_id ?? groupId;
   const foreign = Boolean(entry?.group_id && entry.group_id !== groupId);
-  const members = people.filter((p) => p.active);
-  const me = people.find((p) => p.me)!;
-  const canShare = sharedGroup !== null && members.length > 1 && !foreign;
-
-  const [kind, setKind] = useState<Kind>(entry?.kind ?? "expense");
+  const [kind, setKind] = useState<"expense" | "income">(entry?.kind === "income" ? "income" : "expense");
   const [name, setName] = useState(entry?.name ?? "");
   const [amount, setAmount] = useState(entry?.amount_cents ?? 0);
-  const category = useCategoryField(groupId, entry?.category ?? "Outros");
-  const [recurring, setRecurring] = useState(entry?.recurring ?? true);
+  const [method, setMethod] = useState(cardId ?? CASH);
+  const [repeats, setRepeats] = useState<boolean | null>(entry?.recurring ?? null);
   const [day, setDay] = useState(entry?.due_day ?? 5);
   const [date, setDate] = useState(entry && !entry.recurring ? entry.due_date : defaultDate(month));
-  const [owner, setOwner] = useState(entry?.group_id ? SHARED : entry?.owner_id ?? me.id);
-  const [percents, setPercents] = useState<Record<string, string>>(() => {
-    const parts = entry?.group_id ? entry.shares : evenSplit(members.map((m) => m.id));
-    return Object.fromEntries(parts.map((p) => [p.user_id, formatPercent(p.basis_points)]));
-  });
+  const category = useCategoryField(groupId, entry?.category ?? "Outros");
+  const owner = useOwnerField({ entry, people, groupId, canShare: kind !== "income" });
+  const card = kind === "expense" && !entry ? cards.find((c) => c.id === method) : undefined;
+  const purchase = usePurchaseFields(card, amount);
+  const toast = useToast();
 
-  const monthly = kind === "card" || recurring;
-  const shared = kind !== "income" && owner === SHARED;
-  const parts = members.map((m) => ({ user_id: m.id, basis_points: parsePercent(percents[m.id] ?? "") }));
-  const total = parts.reduce((sum, p) => sum + (p.basis_points ?? NaN), 0);
-  const ready = name.trim() !== "" && (kind === "card" || amount > 0) && (!shared || total === 10000)
-    && (kind !== "expense" || category.name !== "") && (monthly || date !== "");
+  const recurring = repeats ?? (kind === "income" || monthlyFirst);
+  const ready = name.trim() !== "" && amount > 0 && (kind === "income" || category.name !== "")
+    && (card ? purchase.ready : owner.ready && (recurring || date !== ""));
 
   const save = useAction(async () => {
     if (kind === "expense") await category.commit();
+    if (card) {
+      await saveItem(card.series_id, { name, category: category.name, amount_cents: amount, ...purchase.draft }, month);
+      toast(`Compra lançada, a partir da fatura de ${monthName(purchase.first!)}.`);
+      return;
+    }
     await saveEntry({
-      id: entry?.id,
-      kind,
-      name,
-      owner_id: shared || owner === SHARED ? entry?.owner_id ?? me.id : owner,
-      group_id: shared ? sharedGroup : null,
-      amount_cents: kind === "card" ? null : amount,
+      ...owner.draft, id: entry?.id, kind, name, amount_cents: amount,
       category: kind === "expense" ? category.name : null,
-      due_day: monthly ? day : Number(date.slice(8, 10)),
-      recurring: monthly,
-      shares: shared ? parts.map((p) => ({ user_id: p.user_id, basis_points: p.basis_points! })) : null,
-    }, monthly ? month : monthOf(date));
+      due_day: recurring ? day : Number(date.slice(8, 10)),
+      recurring,
+    }, recurring ? month : monthOf(date));
   }, ["finance"], onClose);
   const stop = useAction(() => stopEntry(entry!.id, month), ["finance"], onClose);
 
@@ -73,68 +73,51 @@ export function EntrySheet({ entry, month, groupId, people, onClose }: Props) {
     );
   }
 
-  const owners = [
-    ...members.filter((p) => p.editable).map((p) => ({ value: p.id, label: p.me ? "Só meu" : `Só de ${p.name}` })),
-    ...(canShare && kind !== "income" ? [{ value: SHARED, label: "Dividido" }] : []),
-  ];
-
   return (
-    <Sheet title={entry ? `Editar ${KIND_LABEL[kind].toLowerCase()}` : "Adicionar"} onClose={onClose}>
+    <Sheet title={entry ? `Editar ${LABEL[kind].toLowerCase()}` : "Adicionar"} onClose={onClose}>
       <form className="stack" style={{ gap: 16 }} onSubmit={(e) => { e.preventDefault(); if (ready) save.run(); }}>
-        {!entry && (
-          <Segments label="Tipo" value={kind} onChange={(value) => { setKind(value); if (value === "income" && owner === SHARED) setOwner(me.id); }}
-            options={(["expense", "card", "income"] as const).map((value) => ({ value, label: KIND_LABEL[value] }))} />
+        {!entry && !cardId && (
+          <Segments label="Tipo" value={kind} onChange={setKind} options={[{ value: "expense", label: "Gasto" }, { value: "income", label: "Salário" }]} />
         )}
-        <Field label="Nome">
+        <Field label={kind === "income" ? "Nome" : "O que foi"}>
           <input value={name} maxLength={60} autoComplete="off" onChange={(e) => setName(e.target.value)} required
-            placeholder={{ expense: "Internet", card: "Cartão do banco", income: "Salário" }[kind]} />
+            placeholder={kind === "income" ? "Salário" : "Mercado, internet, tênis"} />
         </Field>
-        {kind === "card"
-          ? <p className="small muted">Depois de salvar, toque no cartão em Mês para lançar as compras e parcelas. Não cadastre a mesma compra como gasto, para não descontar duas vezes.</p>
-          : <MoneyInput label={kind === "income" ? "Valor" : "Preço"} value={amount} onChange={setAmount} />}
+        <MoneyInput label={!card ? "Valor" : purchase.monthly ? "Valor por mês" : "Valor total da compra"} value={amount} onChange={setAmount} />
 
-        {kind !== "card" && (
-          <Segments label="Repetição" value={recurring ? "monthly" : "once"} onChange={(v) => setRecurring(v === "monthly")}
-            options={[{ value: "monthly", label: "Todo mês" }, { value: "once", label: "Só uma vez" }]} />
-        )}
-        {monthly ? (
-          <Field label={kind === "income" ? "Dia em que cai" : "Dia do vencimento"}>
-            <select value={day} onChange={(e) => setDay(Number(e.target.value))}>
-              {Array.from({ length: 31 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
-            </select>
-          </Field>
-        ) : (
-          <Field label={kind === "income" ? "Data" : "Vencimento ou data da compra"}>
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-          </Field>
-        )}
-
-        {kind === "expense" && category.field}
-
-        {owners.length > 1 && (
+        {kind === "expense" && !entry && (
           <div className="field">
-            <span>De quem</span>
-            <Segments label="De quem" value={owner} options={owners} onChange={setOwner} />
+            <span>Pago com</span>
+            <Segments label="Pago com" value={card ? card.id : CASH} onChange={setMethod}
+              options={[{ value: CASH, label: "Pix, débito ou dinheiro" }, ...cards.map((c) => ({ value: c.id, label: c.name }))]} />
+            {cards.length === 0 && <button type="button" className="btn plain" onClick={onNewCard}>Pagou com cartão? Cadastre o cartão</button>}
           </div>
         )}
-        {shared && (
-          <div className="card">
-            {members.map((m) => (
-              <label key={m.id} className="row">
-                <span className="cut">{m.name}</span>
-                <span className="row" style={{ gap: 6 }}>
-                  <input className="input num" style={{ width: 88, textAlign: "right" }} inputMode="decimal" aria-label={`Parte de ${m.name} em porcentagem`}
-                    value={percents[m.id] ?? ""} onChange={(e) => setPercents({ ...percents, [m.id]: e.target.value })} />%
-                </span>
-              </label>
-            ))}
-            {total !== 10000 && <p className="error">{Number.isNaN(total) ? "Use só números, como 50 ou 33,34." : `A soma está em ${formatPercent(total)}%. Precisa dar 100%.`}</p>}
-            <button type="button" className="btn plain" onClick={() => setPercents(Object.fromEntries(evenSplit(members.map((m) => m.id)).map((p) => [p.user_id, formatPercent(p.basis_points)])))}>Partes iguais</button>
-          </div>
+
+        {card ? purchase.fields : (
+          <>
+            <Segments label="Repetição" value={recurring ? "monthly" : "once"} onChange={(v) => setRepeats(v === "monthly")}
+              options={[{ value: "once", label: "Só uma vez" }, { value: "monthly", label: "Todo mês" }]} />
+            {recurring ? (
+              <Field label={kind === "income" ? "Dia em que cai" : "Dia do vencimento"}>
+                <select value={day} onChange={(e) => setDay(Number(e.target.value))}>
+                  {Array.from({ length: 31 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
+                </select>
+              </Field>
+            ) : (
+              <Field label={kind === "income" ? "Data" : "Data do gasto ou vencimento"}>
+                <input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+              </Field>
+            )}
+          </>
         )}
+        {kind === "expense" && category.field}
+        {card
+          ? <p className="small muted">{card.group_id ? `O ${card.name} é dividido, então esta compra também é.` : `Entra nos gastos de ${people.find((p) => p.id === card.owner_id)?.name ?? "quem tem o cartão"}.`}</p>
+          : owner.field}
 
         {entry?.recurring && <p className="small muted">A mudança vale de {monthName(month)} em diante. Os meses anteriores ficam como estão.</p>}
-        <button className="btn block" disabled={!ready || save.busy}>Salvar</button>
+        <button type="submit" className="btn block" disabled={!ready || save.busy}>Salvar</button>
         {entry && (
           <ConfirmButton label={entry.recurring ? "Encerrar" : "Apagar"} disabled={stop.busy} onConfirm={() => stop.run()}
             confirm={entry.recurring

@@ -17,16 +17,30 @@ async function signUp(page, name, email) {
   await expect(page.getByRole("heading", { name: "Mês", exact: true })).toBeVisible();
 }
 
-async function add(page, { type, name, amount, once, owner }) {
+async function add(page, { type, name, amount, monthly, owner }) {
   await button(page, "Adicionar").click();
   const sheet = page.getByRole("dialog");
   if (type) await sheet.getByRole("button", { name: type, exact: true }).click();
-  await sheet.getByLabel("Nome", { exact: true }).fill(name);
-  if (amount) await sheet.getByLabel(/^(Preço|Valor)$/).fill(amount);
-  if (once) await sheet.getByRole("button", { name: "Só uma vez" }).click();
+  await sheet.getByLabel(/^(Nome|O que foi)$/).fill(name);
+  await sheet.getByLabel("Valor", { exact: true }).fill(amount);
+  if (monthly) await sheet.getByRole("button", { name: "Todo mês" }).click();
   if (owner) await sheet.getByRole("button", { name: owner, exact: true }).click();
   await sheet.getByRole("button", { name: "Salvar" }).click();
   await expect(sheet).toBeHidden();
+}
+
+/** Dia 20 de alguns meses atrás, para o teste valer em qualquer data. */
+function day20(monthsAgo) {
+  const now = new Date();
+  const date = new Date(now.getFullYear(), now.getMonth() - monthsAgo, 20);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-20`;
+}
+
+async function buy(page, { name, amount, date, times }) {
+  await page.getByLabel("O que foi").fill(name);
+  await page.getByLabel("Valor total da compra").fill(amount);
+  await page.getByLabel("Data da compra").fill(date);
+  if (times) await page.getByLabel(/^Parcelas/).selectOption(times);
 }
 
 async function fitsScreen(page) {
@@ -79,23 +93,31 @@ test("casal se conecta, divide as contas e faz a lista", async ({ browser }, inf
   await tab(cris, "Mês");
   await add(cris, { type: "Salário", name: "Salário", amount: "300000" });
   await add(cris, { type: "Salário", name: "Salário da Ana", amount: "250000", owner: "Só de Ana" });
-  await add(cris, { name: "Aluguel", amount: "130000", owner: "Dividido" });
-  await add(cris, { name: "Mercado no Pix", amount: "5000", once: true });
-  await add(cris, { type: "Cartão", name: "Cartão" });
-  await expect(cris.getByText("Falta lançar: Cartão")).toBeVisible();
-  await cris.getByRole("button", { name: /Cartão.*Lançar/ }).click();
-  await button(cris, "Adicionar item").click();
-  await cris.getByLabel("O que foi").fill("TV");
-  await button(cris, "Parcelado").click();
-  await cris.getByLabel("Parcelas").selectOption("10");
-  await cris.getByLabel("Nesta fatura").selectOption("3");
-  await cris.getByLabel("Valor de cada parcela").fill("50000");
-  await expect(cris.getByText("10x de R$ 500,00, R$ 5.000,00 no total")).toBeVisible();
-  await screenshot(cris, info, "10-item");
+  await add(cris, { name: "Aluguel", amount: "130000", monthly: true, owner: "Dividido" });
+  await add(cris, { name: "Mercado no Pix", amount: "5000" });
+
+  // Cartão é cadastro. A compra escolhe o cartão e gera as parcelas pela data.
+  await tab(cris, "Contas");
+  await button(cris, "Adicionar cartão").click();
+  await cris.getByLabel("Nome do cartão").fill("Visa");
+  await cris.getByLabel("Validade, mês").selectOption("08");
+  await cris.getByLabel("Validade, ano").selectOption(String(new Date().getFullYear() + 4));
+  await expect(cris.getByLabel("Fecha todo dia")).toHaveValue("3");
+  await screenshot(cris, info, "09-cartao");
+  await button(cris, "Salvar cartão").click();
+  await expect(cris.getByText("Fecha dia 3, vence dia 10")).toBeVisible();
+  await tab(cris, "Mês");
+  await button(cris, "Adicionar").click();
+  await button(cris, "Visa").click();
+  await buy(cris, { name: "TV", amount: "500000", date: day20(3), times: "10" });
+  await expect(cris.getByText(/10x de R\$ 500,00/)).toBeVisible();
+  await screenshot(cris, info, "10-compra");
   await button(cris, "Salvar").click();
-  await button(cris, "Adicionar item").click();
-  await cris.getByLabel("O que foi").fill("Tênis");
-  await cris.getByLabel("Valor", { exact: true }).fill("20000");
+  await expect(cris.getByText(/Compra lançada/)).toBeVisible();
+  await cris.getByRole("button", { name: /^Visa/ }).click();
+  await expect(cris.getByText(/^3 de 10, comprado/)).toBeVisible();
+  await button(cris, "Adicionar compra").click();
+  await buy(cris, { name: "Tênis", amount: "20000", date: day20(1) });
   await button(cris, "Salvar").click();
   await expect(cris.getByRole("dialog").locator(".left strong")).toHaveText("R$ 700,00");
   await cris.getByRole("checkbox", { name: "TV: pago" }).click();
@@ -105,7 +127,7 @@ test("casal se conecta, divide as contas e faz a lista", async ({ browser }, inf
   await cris.getByRole("checkbox", { name: "Tênis: pago" }).click();
   await expect(button(cris, "Desfazer pagamento da fatura")).toBeVisible();
   await button(cris, "Fechar").click();
-  await expect(cris.getByRole("checkbox", { name: "Cartão: pago" })).toBeChecked();
+  await expect(cris.getByRole("checkbox", { name: "Visa: pago" })).toBeChecked();
   await expect(cris.locator(".left strong")).toHaveText("R$ 1.600,00");
   await cris.getByRole("checkbox", { name: "Aluguel: pago" }).click();
   await expect(cris.getByText("Pago por Cris")).toBeVisible();
@@ -124,7 +146,7 @@ test("casal se conecta, divide as contas e faz a lista", async ({ browser }, inf
   await button(cris, "Próximo mês").click();
   await cris.getByRole("button", { name: /^Aluguel/ }).click();
   await screenshot(cris, info, "05-editar");
-  await cris.getByLabel("Preço").fill("150000");
+  await cris.getByLabel("Valor", { exact: true }).fill("150000");
   await button(cris, "Salvar").click();
   await expect(cris.getByRole("dialog")).toBeHidden();
   await expect(cris.getByRole("button", { name: /^Aluguel/ })).toContainText("R$ 1.500,00");
@@ -135,7 +157,7 @@ test("casal se conecta, divide as contas e faz a lista", async ({ browser }, inf
   await tab(cris, "Painel");
   await expect(cris.locator(".left strong")).toHaveText("R$ 1.750,00");
   await expect(cris.getByText("42% do salário já comprometido")).toBeVisible();
-  await expect(cris.getByText(/^4 de 10 no Cartão/)).toBeVisible();
+  await expect(cris.getByText(/^4 de 10 no Visa/)).toBeVisible();
   await expect(cris.locator(".forecast")).toHaveCount(6);
   await fitsScreen(cris);
   await screenshot(cris, info, "12-painel");

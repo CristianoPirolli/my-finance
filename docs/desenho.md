@@ -36,10 +36,13 @@ Cristiano e a namorada querem ver, juntos, quanto sobra no mês depois das conta
 - Categorias iniciais: Moradia, Mercado, Transporte, Saúde, Lazer e Outros. Dá para criar, renomear e apagar. Os gastos de uma categoria apagada vão para Outros, que é fixa.
 - Cada gasto ou cartão é de uma pessoa ou dividido no grupo. A divisão começa em partes iguais e pode ser mudada em cada um.
 - Salários e contas fixas se repetem todo mês. Mudar um valor vale do mês escolhido em diante, sem alterar os anteriores.
-- Na fatura do cartão, lança-se item por item: à vista, parcelado ou assinatura. As parcelas aparecem sozinhas nas próximas faturas, e uma compra pode entrar já no meio, como na 4ª de 10.
-- Cada item tem checkbox de pago no mês. Pagar todos paga a fatura, e pagar a fatura marca todos.
-- Também dá para informar só o total da fatura. Ele vale no lugar da soma, e o app mostra o que falta detalhar.
-- Os itens seguem a divisão do cartão: todos de uma pessoa ou todos divididos. Fatura ainda não lançada aparece como "falta lançar", para a sobra não enganar.
+- O cartão é um cadastro: nome, dia em que vence, dia em que fecha e validade. O app sugere o fechamento 7 dias antes do vencimento. Número e código do cartão não são pedidos nem guardados.
+- A compra no cartão é lançada como qualquer gasto, em Adicionar, escolhendo o cartão em "Pago com". Pede o valor total, a data da compra e as parcelas.
+- A data e o fechamento decidem a fatura da 1ª parcela, e dá para corrigir. As outras entram sozinhas. Uma compra antiga já aparece na parcela certa.
+- Assinatura é uma compra "Todo mês", que se repete até ser encerrada.
+- A fatura é a soma das compras. Cada uma tem checkbox de pago no mês. Pagar todas paga a fatura, e pagar a fatura marca todas.
+- O app avisa quando a validade está perto ou venceu.
+- As compras seguem a divisão do cartão: todas de uma pessoa ou todas divididas. Fatura ainda não lançada aparece como "falta lançar", para a sobra não enganar.
 
 ### Painel
 

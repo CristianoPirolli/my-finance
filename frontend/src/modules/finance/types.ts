@@ -3,8 +3,7 @@ export type Kind = "income" | "expense" | "card";
 export interface Share {
   user_id: string;
   basis_points: number;
-  /** Vazio quando a fatura ainda não foi lançada. */
-  cents: number | null;
+  cents: number;
 }
 
 export interface Entry {
@@ -23,9 +22,12 @@ export interface Entry {
   paid_by: string | null;
   editable: boolean;
   shares: Share[];
-  /** Total da fatura digitado à mão. Sem ele, vale a soma dos itens. */
+  /** Total digitado em versões antigas do app. Sem ele, vale a soma das compras. */
   typed_cents: number | null;
-  /** Itens da fatura. Vazio no que não é cartão. */
+  /** Dia em que a fatura fecha e validade impressa. Só em cartão. */
+  closing_day: number | null;
+  expires_on: string | null;
+  /** Compras que caem na fatura. Vazio no que não é cartão. */
   items: Item[];
 }
 
@@ -45,6 +47,9 @@ export interface Item {
   remaining_cents: number | null;
   last_month: string | null;
   started_before: boolean;
+  /** Fatura da 1ª parcela. */
+  first_month: string;
+  bought_on: string | null;
   paid: boolean;
 }
 
@@ -53,9 +58,9 @@ export interface ItemDraft {
   name: string;
   category: string;
   amount_cents: number;
-  amount_is: "total" | "installment";
   installments: number | null;
-  number: number;
+  bought_on: string | null;
+  first_month: string | null;
 }
 
 export interface Person {
@@ -67,7 +72,6 @@ export interface Person {
   /** Falso para quem saiu do grupo e ainda aparece em alguma divisão. */
   active: boolean;
   other_groups_cents: number;
-  other_groups_missing: boolean;
 }
 
 export interface Overview {
@@ -94,4 +98,15 @@ export interface EntryDraft {
   due_day: number;
   recurring: boolean;
   shares: { user_id: string; basis_points: number }[] | null;
+}
+
+export interface CardDraft {
+  id?: string;
+  name: string;
+  owner_id: string;
+  group_id: string | null;
+  shares: { user_id: string; basis_points: number }[] | null;
+  due_day: number;
+  closing_day: number;
+  expires_on: string | null;
 }

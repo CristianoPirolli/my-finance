@@ -16,7 +16,7 @@ export function NewGroupSheet({ onClose, onCreated }: { onClose: () => void; onC
       <form className="stack" onSubmit={(e) => { e.preventDefault(); create.run(); }}>
         <Field label="Nome do grupo"><input value={name} maxLength={40} placeholder="Nós dois" onChange={(e) => setName(e.target.value)} required /></Field>
         <SharingChoice value={sharing} onChange={setChoice} />
-        <button className="btn block" disabled={!name.trim() || !sharing || create.busy}>Criar grupo</button>
+        <button type="submit" className="btn block" disabled={!name.trim() || !sharing || create.busy}>Criar grupo</button>
       </form>
     </Sheet>
   );
@@ -56,7 +56,7 @@ export function JoinSheet({ onClose }: { onClose: () => void }) {
         </Field>
         <SharingChoice value={sharing} onChange={setChoice} />
         {error && <p className="error" role="alert">{error}</p>}
-        <button className="btn block" disabled={code.replace(/[^A-Z0-9]/g, "").length !== 10 || !sharing || redeem.busy}>Pedir para entrar</button>
+        <button type="submit" className="btn block" disabled={code.replace(/[^A-Z0-9]/g, "").length !== 10 || !sharing || redeem.busy}>Pedir para entrar</button>
       </form>
     </Sheet>
   );

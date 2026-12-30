@@ -69,7 +69,7 @@ export function SettingsScreen({ home, onGroupCreated }: { home: Home; onGroupCr
         <Sheet title="Seu nome" onClose={() => setOpen(null)}>
           <form className="stack" onSubmit={(e) => { e.preventDefault(); rename.run(); }}>
             <Field label="Como os outros veem você"><input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} required /></Field>
-            <button className="btn block" disabled={!name.trim() || rename.busy}>Salvar</button>
+            <button type="submit" className="btn block" disabled={!name.trim() || rename.busy}>Salvar</button>
           </form>
         </Sheet>
       )}

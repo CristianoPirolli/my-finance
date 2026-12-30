@@ -38,7 +38,7 @@ export function AuthScreen() {
           <input name="password" type="password" minLength={creating ? 8 : undefined} autoComplete={creating ? "new-password" : "current-password"} required />
         </Field>
         {message && <p className={message.error ? "error" : "notice"} role="alert">{message.text}</p>}
-        <button className="btn block" disabled={busy}>{creating ? "Criar conta" : "Entrar"}</button>
+        <button type="submit" className="btn block" disabled={busy}>{creating ? "Criar conta" : "Entrar"}</button>
         <button type="button" className="btn plain" onClick={() => { setCreating(!creating); setMessage(null); }}>
           {creating ? "Já tenho conta" : "Criar uma conta"}
         </button>

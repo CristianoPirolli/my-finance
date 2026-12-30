@@ -16,7 +16,7 @@ export function CategoriesSheet({ groupId, onClose }: { groupId: string | null; 
       <Sheet title="Editar categoria" onClose={reset}>
         <form className="stack" onSubmit={(e) => { e.preventDefault(); change.run(editing.id, name); }}>
           <Field label="Nome"><input value={name} maxLength={30} onChange={(e) => setName(e.target.value)} required /></Field>
-          <button className="btn block" disabled={!name.trim() || change.busy}>Salvar</button>
+          <button type="submit" className="btn block" disabled={!name.trim() || change.busy}>Salvar</button>
           <ConfirmButton label="Apagar" confirm={`Os gastos de ${editing.name} vão para Outros.`} disabled={change.busy} onConfirm={() => change.run(editing.id, null)} />
         </form>
       </Sheet>
@@ -36,7 +36,7 @@ export function CategoriesSheet({ groupId, onClose }: { groupId: string | null; 
       )}
       <form className="stack" onSubmit={(e) => { e.preventDefault(); add.run(); }}>
         <Field label="Nova categoria"><input value={name} maxLength={30} onChange={(e) => setName(e.target.value)} /></Field>
-        <button className="btn soft block" disabled={!name.trim() || add.busy}>Adicionar categoria</button>
+        <button type="submit" className="btn soft block" disabled={!name.trim() || add.busy}>Adicionar categoria</button>
       </form>
     </Sheet>
   );

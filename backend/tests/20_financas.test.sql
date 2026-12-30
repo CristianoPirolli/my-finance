@@ -14,7 +14,7 @@ select t.save(jsonb_build_object('kind', 'card', 'name', 'Cartão Cris', 'due_da
 select t.put('m', public.month_overview(t.id('casal'), '2027-01-01')::text);
 select t.eq('centavo que sobra fica com quem cadastrou', t.share(t.get('m')::jsonb, 'Aluguel', t.id('cris')), 50001::bigint);
 select t.eq('a outra parte arredonda para baixo', t.share(t.get('m')::jsonb, 'Aluguel', t.id('ana')), 50000::bigint);
-select t.eq('fatura não lançada vem vazia', t.entry(t.get('m')::jsonb, 'Cartão Cris') -> 'amount_cents', 'null'::jsonb);
+select t.eq('fatura sem compras vale zero', t.entry(t.get('m')::jsonb, 'Cartão Cris') ->> 'amount_cents', '0');
 select t.eq('dia 31 em fevereiro vira 28', t.entry(public.month_overview(t.id('casal'), '2027-02-01'), 'Aluguel') ->> 'due_date', '2027-02-28');
 select t.eq('gasto avulso não repete', t.entry(public.month_overview(t.id('casal'), '2027-02-01'), 'Pix mercado'), null::jsonb);
 select t.eq('nada aparece antes do primeiro mês', jsonb_array_length(public.month_overview(t.id('casal'), '2026-12-01') -> 'entries'), 0);
@@ -27,7 +27,7 @@ select t.as_user(t.id('ana'));
 select t.put('m', public.month_overview(t.id('casal'), '2027-01-01')::text);
 select t.eq('Ana vê a fatura do Cris', t.entry(t.get('m')::jsonb, 'Cartão Cris') ->> 'amount_cents', '70000');
 select t.eq('e quem pagou', t.entry(t.get('m')::jsonb, 'Cartão Cris') ->> 'paid_by', 'Cris');
-select t.eq('fatura de fevereiro continua faltando', t.entry(public.month_overview(t.id('casal'), '2027-02-01'), 'Cartão Cris') -> 'amount_cents', 'null'::jsonb);
+select t.eq('fatura de fevereiro continua zerada', t.entry(public.month_overview(t.id('casal'), '2027-02-01'), 'Cartão Cris') ->> 'amount_cents', '0');
 
 -- Mudança de valor de março em diante
 select t.save(jsonb_build_object('id', t.get('aluguel'), 'kind', 'expense', 'name', 'Aluguel', 'amount_cents', 120000, 'due_day', 5,

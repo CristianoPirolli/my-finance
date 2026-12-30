@@ -21,7 +21,7 @@ select t.eq('acaba na última', t.item(t.month('2027-04-01'), 'Visa', 'TV'), nul
 select t.eq('falta pagar na 1ª é tudo', t.item(t.month('2027-01-01'), 'Visa', 'TV') ->> 'remaining_cents', '100000');
 select t.eq('falta pagar na 2ª', t.item(t.month('2027-02-01'), 'Visa', 'TV') ->> 'remaining_cents', '66666');
 select t.eq('sem total informado, vale a soma dos itens', t.entry(t.month('2027-02-01'), 'Visa') ->> 'amount_cents', '33333');
-select t.eq('mês sem item volta a faltar', t.entry(t.month('2027-04-01'), 'Visa') -> 'amount_cents', 'null'::jsonb);
+select t.eq('mês sem compra vale zero', t.entry(t.month('2027-04-01'), 'Visa') ->> 'amount_cents', '0');
 
 -- Compra que já estava andando, com o valor da parcela
 select t.buy('{"name":"Celular","amount_cents":15000,"amount_is":"installment","installments":10,"number":4}', '2027-01-01');

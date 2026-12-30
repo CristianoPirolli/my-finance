@@ -60,7 +60,7 @@ export function App() {
     return <main className="auth"><div><h1>Falta configurar</h1><p>Defina VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY. O passo a passo está em docs/infraestrutura.md.</p></div></main>;
   }
   return (
-    <PersistQueryClientProvider client={client} persistOptions={{ persister, maxAge: WEEK, buster: "2" }}>
+    <PersistQueryClientProvider client={client} persistOptions={{ persister, maxAge: WEEK, buster: "3" }}>
       <ToastProvider><Gate /><UpdateNotice /></ToastProvider>
     </PersistQueryClientProvider>
   );

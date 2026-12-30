@@ -16,7 +16,9 @@ Vercel       ──► entrega os arquivos do app
 
 **Mudar uma conta não muda o passado.** Editar uma conta mensal em março encerra a versão antiga em fevereiro e cria outra na mesma série (`series_id`). Fatura e pagamento são guardados por série e mês, em `series_months`.
 
-**A parcela é calculada, não copiada.** `card_purchases` guarda a compra uma vez, com o total e o mês em que começa. `app.card_items` devolve a parcela de cada mês. Só o pagamento é gravado por mês, em `card_purchase_months`. O valor da fatura é o total informado ou, sem ele, a soma dos itens.
+**A parcela é calculada, não copiada.** `card_purchases` guarda a compra uma vez, com o total e o mês em que começa. `app.card_items` devolve a parcela de cada mês. Só o pagamento é gravado por mês, em `card_purchase_months`. A fatura da 1ª parcela sai da data da compra e do dia de fechamento, em `finance/cards.ts`, e o banco recebe o mês já decidido em `first_month`.
+
+**`series_months.amount_cents` ficou de uma versão antiga.** Era o total da fatura digitado à mão. A tela não cria mais, mas ainda respeita e deixa trocar pela soma.
 
 **O painel usa a mesma conta do mês.** `months_overview` chama `month_overview` para vários meses, então a previsão nunca diverge da tela Mês.
 

@@ -12,8 +12,6 @@ export interface Summary {
   cards: number;
   otherGroups: number;
   left: number;
-  /** Faturas que faltam: a sobra real é menor do que a mostrada. */
-  missing: string[];
   /** Pessoas que não mostram as finanças: ficam fora da conta. */
   hidden: string[];
   categories: { name: string; cents: number }[];
@@ -27,7 +25,7 @@ export function peopleIn(overview: Overview, view: View): Person[] {
 
 /** Quanto do lançamento cabe às pessoas da visão. */
 export function shareOf(entry: Entry, ids: Set<string>): number {
-  return entry.shares.reduce((sum, s) => sum + (ids.has(s.user_id) ? s.cents ?? 0 : 0), 0);
+  return entry.shares.reduce((sum, s) => sum + (ids.has(s.user_id) ? s.cents : 0), 0);
 }
 
 export const concerns = (entry: Entry, ids: Set<string>) => entry.shares.some((s) => ids.has(s.user_id));
@@ -62,7 +60,6 @@ export function summarize(overview: Overview, view: View): Summary {
   const counted = people.filter((p) => p.visible);
   const ids = new Set(counted.map((p) => p.id));
   const totals = { income: 0, shared: 0, own: 0, cards: 0 };
-  const missing: string[] = [];
   const categories = new Map<string, number>();
   const addTo = (name: string, cents: number) => categories.set(name, (categories.get(name) ?? 0) + cents);
 
@@ -71,10 +68,6 @@ export function summarize(overview: Overview, view: View): Summary {
     const cents = shareOf(entry, ids);
     if (entry.kind === "income") {
       totals.income += cents;
-      continue;
-    }
-    if (entry.amount_cents === null) {
-      missing.push(entry.name);
       continue;
     }
     if (entry.group_id) totals.shared += cents;
@@ -86,15 +79,11 @@ export function summarize(overview: Overview, view: View): Summary {
   }
 
   const otherGroups = counted.reduce((sum, p) => sum + p.other_groups_cents, 0);
-  for (const p of counted) {
-    if (p.other_groups_missing) missing.push(p.me ? "uma fatura de outro grupo seu" : `uma fatura de outro grupo de ${p.name}`);
-  }
 
   return {
     ...totals,
     otherGroups,
     left: totals.income - totals.shared - totals.own - otherGroups,
-    missing,
     hidden: people.filter((p) => !p.visible).map((p) => p.name),
     categories: [...categories]
       .map(([name, cents]) => ({ name, cents }))

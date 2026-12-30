@@ -82,7 +82,7 @@ function Free({ summary, month }: { summary: Summary; month: Month }) {
         <strong className={red ? "danger" : undefined}>{money(Math.abs(summary.left))}</strong>
         {!red && days > 0 && summary.left > 0 && <span className="muted">Dá {money(Math.floor(summary.left / days))} por dia{monthOf(today()) === month && " até o fim do mês"}.</span>}
       </div>
-      {percent === null ? <p className="notice">Cadastre o salário em Contas para ver quanto dele já está comprometido.</p> : (
+      {percent === null ? <p className="notice">Adicione o salário em Contas para ver quanto dele já está comprometido.</p> : (
         <div className="stack" style={{ gap: 6 }}>
           <div className={`meter${level}`} role="img" aria-label={`${percent}% do salário comprometido`}><i style={{ width: `${Math.min(100, percent)}%` }} /></div>
           <span className="small muted">{percent}% do salário já comprometido</span>
@@ -95,7 +95,6 @@ function Free({ summary, month }: { summary: Summary; month: Month }) {
         {summary.otherGroups > 0 && <div><span>Outros grupos</span><span className="num">{money(-summary.otherGroups)}</span></div>}
         <div><b>Total comprometido</b><b className="num">{money(-committed)}</b></div>
       </div>
-      {summary.missing.length > 0 && <p className="notice">Ainda sem fatura: {summary.missing.join(", ")}. O valor livre pode diminuir.</p>}
       {summary.hidden.length > 0 && <p className="notice">Sem os dados de {summary.hidden.join(", ")}.</p>}
     </section>
   );

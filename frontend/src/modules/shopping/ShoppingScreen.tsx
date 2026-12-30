@@ -122,7 +122,7 @@ function Composer({ groupId, screen }: { groupId: string; screen: RefObject<HTML
         <input className="input" value={text} maxLength={1000} enterKeyHint="send" autoComplete="off" aria-label={kind === "item" ? "Itens para comprar" : "Recado"}
           placeholder={kind === "item" ? "leite, café" : "Passo lá às 19h"} onChange={(e) => setText(e.target.value)} />
         {/* Não tira o foco do campo, para o teclado continuar aberto. */}
-        <button className="send" aria-label="Enviar" disabled={empty || send.busy} onPointerDown={(e) => e.preventDefault()}><SendIcon /></button>
+        <button type="submit" className="send" aria-label="Enviar" disabled={empty || send.busy} onPointerDown={(e) => e.preventDefault()}><SendIcon /></button>
       </form>
     </div>
   );

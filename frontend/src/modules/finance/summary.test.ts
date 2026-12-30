@@ -5,21 +5,21 @@ import type { Entry, Item, Overview, Person } from "./types";
 
 const person = (id: string, extra: Partial<Person> = {}): Person => ({
   id, name: id, me: id === "cris", visible: true, editable: true, active: true,
-  other_groups_cents: 0, other_groups_missing: false, ...extra,
+  other_groups_cents: 0, ...extra,
 });
-const entry = (name: string, shares: Record<string, number | null>, extra: Partial<Entry> = {}): Entry => {
+const entry = (name: string, shares: Record<string, number>, extra: Partial<Entry> = {}): Entry => {
   const values = Object.values(shares);
   return {
     id: name, series_id: name, kind: "expense", name, category: "Moradia", owner_id: "cris",
     group_id: values.length > 1 ? "casal" : null, recurring: true, due_day: 5, due_date: "2027-01-05",
-    amount_cents: values.includes(null) ? null : values.reduce<number>((a, b) => a + (b ?? 0), 0),
-    paid_at: null, paid_by: null, editable: true, typed_cents: null, items: [],
+    amount_cents: values.reduce((a, b) => a + b, 0),
+    paid_at: null, paid_by: null, editable: true, typed_cents: null, items: [], closing_day: null, expires_on: null,
     shares: Object.entries(shares).map(([user_id, cents]) => ({ user_id, cents, basis_points: 0 })), ...extra,
   };
 };
 const item = (extra: Partial<Item> = {}): Item => ({
   id: "i", name: "Compra", category: "Outros", cents: 100, number: 1, installments: 1, total_cents: 100,
-  remaining_cents: 100, last_month: "2027-01-01", started_before: false, paid: false, ...extra,
+  remaining_cents: 100, last_month: "2027-01-01", started_before: false, first_month: "2027-01-01", bought_on: null, paid: false, ...extra,
 });
 const overview = (people: Person[], entries: Entry[]): Overview => ({ month: "2027-01-01", people, entries });
 
@@ -49,10 +49,6 @@ describe("resumo do mês", () => {
     expect(summary.cards).toBe(5001);
     expect(summary.categories.reduce((sum, c) => sum + c.cents, 0)).toBe(5001);
     expect(summary.categories.map((c) => c.name).sort()).toEqual(["Cartões", "Lazer", "Moradia"]);
-  });
-  it("avisa da fatura que falta sem somar nada", () => {
-    const data = overview([person("cris")], [entry("Cartão", { cris: null }, { kind: "card" })]);
-    expect(summarize(data, "cris")).toMatchObject({ left: 0, missing: ["Cartão"] });
   });
   it("deixa fora da conta quem não mostra, e avisa", () => {
     const data = overview([person("cris"), person("ana", { visible: false })], [entry("Aluguel", { cris: 500, ana: 500 })]);
